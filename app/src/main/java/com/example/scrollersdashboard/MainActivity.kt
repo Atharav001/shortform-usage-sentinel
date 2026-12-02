@@ -506,6 +506,14 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
     } else 0
 
     val totalScrolls = instagramCount + youtubeCount
+    val sevenDayCounts = remember(scrollRecords, todayStr) {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        (6 downTo 0).map { daysAgo ->
+            val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysAgo) }
+            val key = sdf.format(day.time)
+            scrollRecords.filter { it.date == key }.sumOf { it.scrollCount }
+        }
+    }
     val brainGlow = brainGlowColorForScrollCount(totalScrolls)
     val view = LocalView.current
     var prevTotalScrolls by remember { mutableIntStateOf(totalScrolls) }
@@ -581,7 +589,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
             ) {
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -589,16 +597,16 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Your activity", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.8).sp)
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = Gray400, fontSize = 13.sp)
+                        Text("Overview", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = Gray400, fontSize = 12.sp)
                     }
-                    IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(44.dp).liquidGlassSurface(22.dp)) {
-                        Icon(Icons.Default.Settings, "Settings", tint = Gray300, modifier = Modifier.size(20.dp))
+                    IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(40.dp).liquidGlassSurface(10.dp)) {
+                        Icon(Icons.Default.Settings, "Settings", tint = Gray300, modifier = Modifier.size(18.dp))
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
                 if (trackIg == "false" || trackYt == "false") {
                     Text(
@@ -609,139 +617,43 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     )
                 }
 
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BrainMascot(
-                        scrollCount = instagramCount + youtubeCount,
-                        modifier = Modifier.padding(vertical = 12.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                AnimatedVisibility(
-                    visible = true,
-                    enter = fadeIn(tween(800)) + slideInVertically(tween(800)) { it / 3 }
-                ) {
-                    GlassmorphicCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        depth = GlassDepthLevel.Front,
-                        style = GlassStyle.Elevated,
-                        cornerRadius = 24.dp,
-                        celebrationKey = milestoneCelebrationKey
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text("Screen time today", color = Gray400, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                Spacer(modifier = Modifier.height(4.dp))
-                                AnimatedUsageTimeText(
-                                    millis = instagramTime + youtubeTime,
-                                    glowColor = brainGlow,
-                                    fontSize = 36.sp
-                                )
-                            }
-                            if (yesterdayTime > 0) {
-                                val isImprovement = improvement <= 0
-                                val trendColor = if (isImprovement) EmeraldPremium else RosePremium
-                                val trendIcon = if (isImprovement) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingUp
-                                val trendText = "${abs(improvement)}%"
-                                
-                                Column(horizontalAlignment = Alignment.End) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(trendColor.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = 6.dp)
-                                    ) {
-                                        Icon(trendIcon, null, tint = trendColor, modifier = Modifier.size(14.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(trendText, color = trendColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    }
-                                    Text("vs yesterday", color = Gray500, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
-                                }
-                            }
-                        }
-                    }
-                }
+                DashboardOverviewCard(
+                    totalScrolls = totalScrolls,
+                    totalTimeMillis = todayTime,
+                    yesterdayTimeMillis = yesterdayTime,
+                    sevenDayCounts = sevenDayCounts
+                )
             }
 
             Column(modifier = Modifier.padding(horizontal = 24.dp)) {
                 val combinedTimeHours = (instagramTime + youtubeTime).toFloat() / (1000 * 60 * 60)
                 val avgPerHour = if (combinedTimeHours > 0) (totalScrolls / combinedTimeHours).toInt() else 0
 
-                SectionTitle("Today's Focus", Icons.Default.ElectricBolt)
-                
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        UsageCard(
-                            platform = "instagram",
-                            screenTime = formatMillisToTime(instagramTime),
-                            scrollCount = instagramCount,
-                            percentage = if (igLimit > 0) ((instagramCount.divideSafely(igLimit)) * 100).toInt().coerceAtMost(100) else 0,
-                            dailyGoal = igLimit,
-                            isDarkMode = true,
-                            totalScrollsForGlow = totalScrolls
-                        )
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        UsageCard(
-                            platform = "youtube",
-                            screenTime = formatMillisToTime(youtubeTime),
-                            scrollCount = youtubeCount,
-                            percentage = if (ytLimit > 0) ((youtubeCount.divideSafely(ytLimit)) * 100).toInt().coerceAtMost(100) else 0,
-                            dailyGoal = ytLimit,
-                            isDarkMode = true,
-                            totalScrollsForGlow = totalScrolls
-                        )
-                    }
-                }
+                SectionTitle("Platforms", Icons.Default.GridView)
 
-                Spacer(modifier = Modifier.height(24.dp))
+                DashboardPlatformRow("Instagram", instagramCount, igLimit, instagramTime)
+                Spacer(modifier = Modifier.height(8.dp))
+                DashboardPlatformRow("YouTube", youtubeCount, ytLimit, youtubeTime)
 
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                SectionTitle("At a glance", Icons.Default.Insights)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QuickStatCard(
-                        title = "Total Scrolls",
-                        value = totalScrolls.toString(),
-                        subtitle = "Today",
-                        modifier = Modifier.weight(1f),
-                        animateValue = true
-                    )
-                    QuickStatCard(
-                        title = "Scroll Velocity",
+                        title = "Scroll velocity",
                         value = "$avgPerHour/h",
-                        subtitle = "Average",
+                        subtitle = "Today’s average",
+                        modifier = Modifier.weight(1f),
+                        animateValue = true
+                    )
+                    QuickStatCard(
+                        title = "Goal streak",
+                        value = "$streakCount days",
+                        subtitle = "Under your limits",
                         modifier = Modifier.weight(1f),
                         animateValue = true
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
-
-                if (streakCount >= 2) {
-                    GlassmorphicCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        depth = GlassDepthLevel.Mid,
-                        style = GlassStyle.Plain,
-                        cornerRadius = 24.dp,
-                        padding = PaddingValues(20.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(modifier = Modifier.size(44.dp).clip(CircleShape).background(AmberPremium.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.EmojiEvents, null, tint = AmberPremium, modifier = Modifier.size(22.dp))
-                            }
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column {
-                                Text("$streakCount DAY STREAK", color = AmberPremium, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                                Text("Consistency is key! Keep it up.", color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
+                Spacer(modifier = Modifier.height(20.dp))
 
                 var analysisCenter by remember { mutableStateOf(Offset.Zero) }
                 val analysisPressed = remember { MutableInteractionSource() }
@@ -761,13 +673,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                                 it.size.height / 2f
                             )
                         }
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(Color(0xFFA7DDCE), Color(0xFF82C8BA))
-                            )
-                        )
-                        .border(1.dp, Color.White.copy(alpha = 0.42f), RoundedCornerShape(18.dp))
+                        .liquidGlassSurface(10.dp, emphasized = true)
                         .clickable(
                             interactionSource = analysisPressed,
                             indication = null,
@@ -777,25 +683,25 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(58.dp)
-                            .padding(horizontal = 20.dp),
+                            .height(50.dp)
+                            .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
+                        horizontalArrangement = Arrangement.Start
                     ) {
-                        Icon(Icons.Default.Analytics, null, tint = ObsidianBlack, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Analytics, null, tint = CobaltPremium, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            "Deep Analysis",
-                            color = ObsidianBlack,
+                            "Open analytics",
+                            color = Color.White,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
+                            fontSize = 14.sp,
+                            modifier = Modifier.weight(1f)
                         )
-                        Spacer(modifier = Modifier.width(10.dp))
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
                             null,
-                            tint = ObsidianBlack,
-                            modifier = Modifier.size(20.dp)
+                            tint = Gray400,
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -825,18 +731,18 @@ fun QuickStatCard(
         modifier = modifier,
         depth = GlassDepthLevel.Back,
         style = GlassStyle.Plain,
-        cornerRadius = 24.dp,
-        padding = PaddingValues(16.dp)
+        cornerRadius = 10.dp,
+        padding = PaddingValues(14.dp)
     ) {
         Column {
-            Text(title, color = Gray400, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-            Spacer(modifier = Modifier.height(4.dp))
+            Text(title, color = Gray400, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Spacer(modifier = Modifier.height(8.dp))
             if (animateValue) {
-                Text(value, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             } else {
-                Text(value, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             }
-            Text(subtitle, color = Gray400, fontSize = 11.sp)
+            Text(subtitle, color = Gray500, fontSize = 10.sp)
         }
     }
 }
@@ -846,14 +752,15 @@ fun BottomNavigationBar(onStats: (Offset) -> Unit, onGoals: (Offset) -> Unit, on
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 14.dp)
-            .height(74.dp)
-            .liquidGlassSurface(24.dp, emphasized = true)
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .height(62.dp)
+            .liquidGlassSurface(10.dp, emphasized = true)
     ) {
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .padding(horizontal = 12.dp),
+                .padding(horizontal = 4.dp),
             contentAlignment = Alignment.Center
         ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
@@ -891,16 +798,17 @@ fun BottomNavItem(label: String, icon: ImageVector, isSelected: Boolean, modifie
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(7.dp))
             .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(12.dp)
+            .padding(horizontal = 9.dp, vertical = 7.dp)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
             tint = tint,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(19.dp)
         )
+        Text(label, color = tint, fontSize = 10.sp, fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium)
     }
 }
 

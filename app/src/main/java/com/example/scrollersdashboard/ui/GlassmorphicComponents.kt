@@ -65,9 +65,9 @@ enum class GlassDepthLevel(
     val hoverShadowDp: Dp,
     val pressedShadowDp: Dp
 ) {
-    Back(4.dp, 8.dp, 4.dp),
-    Mid(8.dp, 16.dp, 4.dp),
-    Front(12.dp, 16.dp, 4.dp)
+    Back(2.dp, 4.dp, 2.dp),
+    Mid(4.dp, 6.dp, 2.dp),
+    Front(6.dp, 8.dp, 2.dp)
 }
 
 enum class GlassStyle {
@@ -90,7 +90,7 @@ fun GlassmorphicCard(
     modifier: Modifier = Modifier,
     depth: GlassDepthLevel = GlassDepthLevel.Mid,
     style: GlassStyle = GlassStyle.Elevated,
-    cornerRadius: Dp = 24.dp,
+    cornerRadius: Dp = 10.dp,
     padding: PaddingValues = PaddingValues(24.dp),
     glowColor: Color? = null,
     celebrationKey: Int = 0,
@@ -145,7 +145,7 @@ fun GlassmorphicCard(
         label = "glassScale"
     )
 
-    val shape = RoundedCornerShape(cornerRadius)
+    val shape = RoundedCornerShape(cornerRadius.coerceAtMost(12.dp))
 
     Box(
         modifier = modifier
@@ -171,7 +171,7 @@ fun GlassmorphicCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .liquidGlassSurface(
-                    radius = cornerRadius,
+                    radius = cornerRadius.coerceAtMost(12.dp),
                     emphasized = style == GlassStyle.Elevated,
                     accent = glowColor ?: com.example.scrollersdashboard.ui.theme.GlassAccent
                 )

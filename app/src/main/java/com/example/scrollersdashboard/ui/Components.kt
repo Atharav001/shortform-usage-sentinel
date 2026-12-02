@@ -47,29 +47,27 @@ import kotlin.random.Random
 fun SectionTitle(title: String, icon: ImageVector) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(vertical = 16.dp)
+        modifier = Modifier.padding(top = 24.dp, bottom = 12.dp)
     ) {
         Box(
             modifier = Modifier
-                .size(32.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(CobaltPremium.copy(alpha = 0.12f)),
+                .size(24.dp),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = CobaltPremium,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(17.dp)
             )
         }
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
             color = Color.White,
-            fontSize = 18.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = (-0.2).sp
+            letterSpacing = 0.sp
         )
     }
 }
@@ -206,10 +204,10 @@ fun UsageCard(
         modifier = Modifier.fillMaxWidth(),
         depth = GlassDepthLevel.Mid,
         style = GlassStyle.Plain,
-        cornerRadius = 24.dp,
+        cornerRadius = 10.dp,
         padding = PaddingValues(16.dp)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        Column(horizontalAlignment = Alignment.Start, modifier = Modifier.fillMaxWidth()) {
             UsageProgressRing(
                 platform = platform,
                 scrollCount = scrollCount,
@@ -330,7 +328,7 @@ fun Modifier.marbleBackground(): Modifier = this.then(
         drawRect(Brush.verticalGradient(listOf(WarmBaseTop, WarmBaseMid, ObsidianBlack)))
         drawRect(
             Brush.radialGradient(
-                colors = listOf(GlassAccent.copy(alpha = 0.11f), Color.Transparent),
+                colors = listOf(GlassAccent.copy(alpha = 0.045f), Color.Transparent),
                 center = Offset(size.width * 0.82f, size.height * 0.02f),
                 radius = size.width.coerceAtLeast(1f) * 1.25f
             )
@@ -571,8 +569,8 @@ fun NeumorphicTabSwitcher(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(20.dp)
-            .padding(5.dp),
+            .liquidGlassSurface(10.dp)
+            .padding(4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         tabs.forEach { tab ->
@@ -580,12 +578,12 @@ fun NeumorphicTabSwitcher(
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(44.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .height(38.dp)
+                    .clip(RoundedCornerShape(7.dp))
                     .then(
                         if (isSelected) Modifier
-                            .background(GlassAccent.copy(alpha = 0.18f))
-                            .border(1.dp, GlassAccent.copy(alpha = 0.24f), RoundedCornerShape(16.dp))
+                            .background(GlassAccent.copy(alpha = 0.12f))
+                            .border(1.dp, GlassAccent.copy(alpha = 0.17f), RoundedCornerShape(7.dp))
                         else Modifier
                     )
                     .clickable { onTabSelected(tab) },

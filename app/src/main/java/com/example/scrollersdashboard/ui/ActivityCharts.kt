@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.scrollersdashboard.ui.theme.GlassBorder
+import com.example.scrollersdashboard.ui.theme.CobaltPremium
 import com.example.scrollersdashboard.ui.theme.Gray400
 import com.example.scrollersdashboard.ui.theme.Gray500
 import kotlinx.coroutines.delay
@@ -173,6 +174,7 @@ fun EnhancedActivityBarChart(
                         )
                     }
                 }
+                Spacer(modifier = Modifier.width(8.dp))
             }
 
             Row(
@@ -183,8 +185,11 @@ fun EnhancedActivityBarChart(
                 verticalAlignment = Alignment.Bottom
             ) {
                 data.forEachIndexed { index, entry ->
-                    val tier = scrollCountTier(entry.value)
-                    val barGradient = tierGradient(tier)
+                    val barGradient = if (index in highlightedIndices) {
+                        listOf(Color(0xFFD8E1FF), CobaltPremium)
+                    } else {
+                        listOf(CobaltPremium.copy(alpha = 0.90f), CobaltPremium.copy(alpha = 0.40f))
+                    }
                     val visible = index % labelInterval == 0 || labelInterval == 1
                     val isHighlighted = index in highlightedIndices
                     val barAnim = remember { Animatable(0f) }
@@ -218,8 +223,8 @@ fun EnhancedActivityBarChart(
                         ) {
                             if (entry.value > 0) {
                                 val barHeight = chartHeight * barAnim.value
-                                val barShape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)
-                                val barWidth = if (data.size > 20) 6.dp else 10.dp
+                                val barShape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)
+                                val barWidth = if (data.size > 20) 6.dp else 12.dp
                                 val barModifier = Modifier
                                     .width(barWidth)
                                     .height(maxOf(barHeight, 3.dp))

@@ -4,8 +4,8 @@ import androidx.compose.ui.graphics.Color
 
 // --- Warm animated background (BrainPal-inspired) ---
 val GradientBaseCharcoal = Color(0xFF0F0D1E)
-val WarmBaseTop = Color(0xFF101F26)
-val WarmBaseMid = Color(0xFF0B181E)
+val WarmBaseTop = Color(0xFF151A21)
+val WarmBaseMid = Color(0xFF101419)
 val OrbAmber = Color(0xFFF59E0B)
 val OrbCopper = Color(0xFFEA580C)
 val OrbRoseWarm = Color(0xFFE11D48)
@@ -31,26 +31,26 @@ val BrainMeltingGray = Color(0xFFA1A1AA)
 val BrainMeltingDark = Color(0xFF3F3F46)
 
 // --- Premium warm dark palette ---
-val ObsidianBlack = Color(0xFF09151A)
-val DeepCharcoal = Color(0xFF11232A)
-val OnyxSurface = Color(0xFF1A2E35)
-val CardBackground = Color(0xFF21343C).copy(alpha = 0.82f)
-val GlassAccent = Color(0xFFA9DDD0)
+val ObsidianBlack = Color(0xFF0D1014)
+val DeepCharcoal = Color(0xFF151A20)
+val OnyxSurface = Color(0xFF1B2027)
+val CardBackground = Color(0xFF1C222A)
+val GlassAccent = Color(0xFFA9BDF7)
 
 // --- Glassmorphic Borders & Highlights ---
-val GlassBorder = Color(0xFFD9F1EC).copy(alpha = 0.20f)
+val GlassBorder = Color(0xFFD4DAE7).copy(alpha = 0.13f)
 val GlassHighlight = Color(0xFFFFFFFF).copy(alpha = 0.08f)
 val GlassShine = Color(0xFFFFFFFF).copy(alpha = 0.02f)
 
 // --- "Concrete Professional" Accent Colors (Blue & Green focused) ---
-val CobaltPremium = Color(0xFF9AD9CB)
-val CyanPremium = Color(0xFF86CDBF)
-val EmeraldPremium = Color(0xFF7DD3AF)
-val TealPremium = Color(0xFF78CDBF)
-val SkyPremium = Color(0xFFA6D8D1)
-val SlateBlue = Color(0xFF8DAFBE)
-val IndigoPremium = Color(0xFF8DAFBE)
-val VioletPremium = Color(0xFFA5B6C9)
+val CobaltPremium = Color(0xFFA9BDF7)
+val CyanPremium = Color(0xFF9BAFDC)
+val EmeraldPremium = Color(0xFF8CC9A8)
+val TealPremium = Color(0xFF91B5C5)
+val SkyPremium = Color(0xFFAFC5E2)
+val SlateBlue = Color(0xFF9CACCF)
+val IndigoPremium = Color(0xFF9CACCF)
+val VioletPremium = Color(0xFFB3B2D6)
 
 // --- Softened Utility Colors ---
 val AmberPremium = Color(0xFFFBBF24)  // Softened Amber for streaks/alerts
@@ -71,9 +71,9 @@ val YouTubeGradient = listOf(Color(0xFFD98D89), Color(0xFFC57573))
 val Gray900 = Color(0xFF0F172A)
 val Gray800 = Color(0xFF1E293B)
 val Gray700 = Color(0xFF334155)
-val Gray500 = Color(0xFF93A9AC)
-val Gray400 = Color(0xFFB0C2C3)
-val Gray300 = Color(0xFFD4E2E0)
+val Gray500 = Color(0xFF8B929E)
+val Gray400 = Color(0xFFB4BAC4)
+val Gray300 = Color(0xFFD6DAE2)
 
 // --- Heatmap/Intensity ---
 val Intensity0 = Color(0xFF1B1B22)

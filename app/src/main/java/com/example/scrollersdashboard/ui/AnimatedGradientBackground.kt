@@ -28,8 +28,8 @@ import com.example.scrollersdashboard.ui.theme.CobaltPremium
 import com.example.scrollersdashboard.ui.theme.IndigoPremium
 import com.example.scrollersdashboard.ui.theme.SlateBlue
 
-private val PremiumBase = Color(0xFF09151A)
-private val PremiumMid = Color(0xFF142830)
+private val PremiumBase = Color(0xFF0D1014)
+private val PremiumMid = Color(0xFF151A21)
 
 @Composable
 fun AnimatedGradientBackground(

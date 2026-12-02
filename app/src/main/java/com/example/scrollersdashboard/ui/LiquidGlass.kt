@@ -16,37 +16,31 @@ import com.example.scrollersdashboard.ui.theme.GlassAccent
 
 /** A restrained glass material with a lit rim and a soft refraction pool. */
 fun Modifier.liquidGlassSurface(
-    radius: Dp = 24.dp,
+    radius: Dp = 10.dp,
     emphasized: Boolean = false,
     accent: Color = GlassAccent
 ): Modifier = this
-    .clip(RoundedCornerShape(radius))
+    .clip(RoundedCornerShape(radius.coerceAtMost(12.dp)))
     .drawWithCache {
-        val corner = CornerRadius(radius.toPx())
+        val corner = CornerRadius(radius.coerceAtMost(12.dp).toPx())
         val rim = Brush.linearGradient(
             colors = listOf(
-                Color.White.copy(alpha = if (emphasized) 0.37f else 0.29f),
-                Color.White.copy(alpha = 0.12f),
-                accent.copy(alpha = 0.19f),
-                Color.White.copy(alpha = 0.08f)
+                Color.White.copy(alpha = if (emphasized) 0.25f else 0.15f),
+                Color.White.copy(alpha = 0.09f),
+                accent.copy(alpha = if (emphasized) 0.20f else 0.09f),
+                Color.White.copy(alpha = 0.07f)
             ),
             start = Offset.Zero,
             end = Offset(size.width, size.height)
         )
-        val face = Brush.verticalGradient(
-            listOf(
-                Color(0xFF344A52).copy(alpha = if (emphasized) 0.88f else 0.66f),
-                Color(0xFF1B2D35).copy(alpha = if (emphasized) 0.90f else 0.76f),
-                Color(0xFF15242B).copy(alpha = 0.89f)
-            )
-        )
+        val face = Brush.verticalGradient(listOf(Color(0xFF242B34), Color(0xFF1B2129), Color(0xFF181D24)))
         val caustic = Brush.radialGradient(
-            colors = listOf(accent.copy(alpha = if (emphasized) 0.16f else 0.10f), Color.Transparent),
-            center = Offset(size.width * 0.76f, size.height * 0.04f),
-            radius = size.width.coerceAtLeast(1f) * 0.9f
+            colors = listOf(accent.copy(alpha = if (emphasized) 0.11f else 0.035f), Color.Transparent),
+            center = Offset(size.width * 0.82f, size.height * 0.08f),
+            radius = size.width.coerceAtLeast(1f) * 0.68f
         )
         val light = Brush.verticalGradient(
-            colors = listOf(Color.White.copy(alpha = 0.10f), Color.Transparent),
+            colors = listOf(Color.White.copy(alpha = if (emphasized) 0.035f else 0.015f), Color.Transparent),
             startY = 0f,
             endY = (size.height * 0.55f).coerceAtLeast(1f)
         )
@@ -65,15 +59,13 @@ fun Modifier.liquidGlassSurface(
             drawRoundRect(face, cornerRadius = corner)
             drawRoundRect(caustic, cornerRadius = corner)
             drawRoundRect(light, cornerRadius = corner)
-            if (emphasized) {
-                drawPath(fluidEdge, Color.White.copy(alpha = 0.035f))
-            }
+            if (emphasized) drawPath(fluidEdge, Color.White.copy(alpha = 0.025f))
             drawContent()
             drawRoundRect(rim, cornerRadius = corner, style = Stroke(1.dp.toPx()))
             // The short specular edge gives the surface depth without a bright outline.
             drawLine(
                 brush = Brush.horizontalGradient(
-                    listOf(Color.Transparent, Color.White.copy(alpha = 0.35f), Color.Transparent),
+                    listOf(Color.Transparent, Color.White.copy(alpha = if (emphasized) 0.46f else 0.22f), Color.Transparent),
                     startX = size.width * 0.06f,
                     endX = size.width * 0.76f
                 ),

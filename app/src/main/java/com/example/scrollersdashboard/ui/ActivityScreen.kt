@@ -84,8 +84,8 @@ fun ActivityScreen(
     val ytLimit = ytLimitStr?.toIntOrNull() ?: 100
 
     // Processing Logic
-    val currentHourIndex = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
-    val weekTodayIndex = remember {
+    val currentHourIndex = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+    val weekTodayIndex = remember(today) {
         when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
             Calendar.MONDAY -> 0
             Calendar.TUESDAY -> 1
@@ -96,7 +96,7 @@ fun ActivityScreen(
             else -> 6
         }
     }
-    val monthTodayIndex = remember { Calendar.getInstance().get(Calendar.DAY_OF_MONTH) - 1 }
+    val monthTodayIndex = remember(today) { Calendar.getInstance().get(Calendar.DAY_OF_MONTH) - 1 }
 
     val hourlyDataList = remember(dayEvents) {
         val list = MutableList(24) { hour -> HourlyData(formatChartHour(hour), 0, 0) }
@@ -115,7 +115,7 @@ fun ActivityScreen(
         list
     }
 
-    val weeklyDataList = remember(allRecords) {
+    val weeklyDataList = remember(allRecords, today) {
         val cal = Calendar.getInstance()
         cal.firstDayOfWeek = Calendar.MONDAY
         cal.set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
@@ -132,7 +132,7 @@ fun ActivityScreen(
         }
     }
 
-    val monthlyDataList = remember(allRecords) {
+    val monthlyDataList = remember(allRecords, today) {
         val cal = Calendar.getInstance()
         val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
         cal.set(Calendar.DAY_OF_MONTH, 1)
@@ -217,6 +217,32 @@ fun ActivityScreen(
         result.reversed()
     }
 
+    val selectedEntries = when (selectedTab) {
+        "Day" -> hourlyDataList.map { ChartEntry(it.label, it.instagramCount + it.youtubeCount) }
+        "Week" -> weeklyDataList.map { ChartEntry(it.label, it.instagramCount + it.youtubeCount) }
+        else -> monthlyDataList
+    }
+    val periodTotal = selectedEntries.sumOf { it.value }
+    val activeBins = selectedEntries.count { it.value > 0 }
+    val peakBin = selectedEntries.maxOfOrNull { it.value } ?: 0
+    val periodUnit = if (selectedTab == "Day") "hours" else "days"
+    val periodCaption = when (selectedTab) {
+        "Day" -> "Hourly / today"
+        "Week" -> "Daily / this week"
+        else -> "Daily / this month"
+    }
+    val monthKey = SimpleDateFormat("yyyy-MM", Locale.getDefault()).format(Date())
+    val instagramPeriodCount = when (selectedTab) {
+        "Day" -> hourlyDataList.sumOf { it.instagramCount }
+        "Week" -> weeklyDataList.sumOf { it.instagramCount }
+        else -> allRecords.filter { it.date.startsWith(monthKey) && it.appType == "Instagram" }.sumOf { it.scrollCount }
+    }
+    val youtubePeriodCount = when (selectedTab) {
+        "Day" -> hourlyDataList.sumOf { it.youtubeCount }
+        "Week" -> weeklyDataList.sumOf { it.youtubeCount }
+        else -> allRecords.filter { it.date.startsWith(monthKey) && it.appType == "YouTube" }.sumOf { it.scrollCount }
+    }
+
     Box(modifier = Modifier.fillMaxSize().marbleBackground()) {
         Scaffold(
             topBar = {
@@ -224,15 +250,15 @@ fun ActivityScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .statusBarsPadding()
-                        .padding(horizontal = 24.dp, vertical = 24.dp)
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         var backCenter by remember { mutableStateOf(Offset.Zero) }
                         IconButton(
                             onClick = { onBack(backCenter) },
                             modifier = Modifier
-                                .size(44.dp)
-                                .liquidGlassSurface(22.dp)
+                                .size(40.dp)
+                                .liquidGlassSurface(10.dp)
                                 .onGloballyPositioned {
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
@@ -240,7 +266,10 @@ fun ActivityScreen(
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Activity", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                        Column {
+                            Text("Analytics", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Reels and Shorts", color = Gray400, fontSize = 12.sp)
+                        }
                     }
                 }
             },
@@ -259,51 +288,64 @@ fun ActivityScreen(
                     isDarkMode = true
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    item {
+                        AnalyticsMetricStrip(periodTotal, activeBins, peakBin, periodUnit)
+                    }
+
                     item {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .liquidGlassSurface(28.dp, emphasized = true)
-                                .padding(20.dp)
+                                .liquidGlassSurface(10.dp, emphasized = true)
+                                .padding(16.dp)
                         ) {
-                            AnimatedContent(
-                                targetState = selectedTab,
-                                transitionSpec = {
-                                    (fadeIn(tween(400)) + scaleIn(initialScale = 0.95f)).togetherWith(fadeOut(tween(200)))
-                                },
-                                label = "ChartSwitch"
-                            ) { tab ->
-                                when (tab) {
-                                    "Day" -> AnimatedBarChart(
-                                        data = hourlyDataList.map {
-                                            ChartEntry(it.label, it.instagramCount + it.youtubeCount)
+                            Column {
+                                Text("Scroll activity", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text(periodCaption, color = Gray500, fontSize = 11.sp)
+                                Spacer(Modifier.height(18.dp))
+                                if (periodTotal == 0) {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth().height(104.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            "No short-form scrolls recorded in this period",
+                                            color = Gray400,
+                                            fontSize = 12.sp,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                } else {
+                                    AnimatedBarChart(
+                                        data = selectedEntries,
+                                        labelInterval = when (selectedTab) {
+                                            "Day" -> 4
+                                            "Week" -> 1
+                                            else -> if (selectedEntries.size > 28) 5 else 4
                                         },
-                                        labelInterval = 4,
-                                        highlightedIndices = setOf(currentHourIndex),
-                                        showEmojis = false
-                                    )
-                                    "Week" -> AnimatedBarChart(
-                                        data = weeklyDataList.map {
-                                            ChartEntry(it.label, it.instagramCount + it.youtubeCount)
+                                        highlightedIndices = when (selectedTab) {
+                                            "Day" -> setOf(currentHourIndex)
+                                            "Week" -> setOf(weekTodayIndex)
+                                            else -> setOf(monthTodayIndex)
                                         },
-                                        labelInterval = 1,
-                                        highlightedIndices = setOf(weekTodayIndex),
-                                        showEmojis = true
-                                    )
-                                    "Month" -> AnimatedBarChart(
-                                        data = monthlyDataList,
-                                        labelInterval = if (monthlyDataList.size > 28) 5 else 4,
-                                        highlightedIndices = setOf(monthTodayIndex),
                                         showEmojis = false
                                     )
                                 }
                             }
+                        }
+                    }
+
+                    item {
+                        Column(Modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                            Text("Sources", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            AnalyticsSourceRow("Instagram", instagramPeriodCount, periodTotal)
+                            AnalyticsSourceRow("YouTube", youtubePeriodCount, periodTotal)
                         }
                     }
 
@@ -382,8 +424,8 @@ fun SessionItem(session: Session) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(20.dp)
-            .padding(16.dp)
+            .liquidGlassSurface(10.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
@@ -393,8 +435,8 @@ fun SessionItem(session: Session) {
                     Text(
                         "${session.startTime} - ${session.endTime}",
                         color = Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium
                     )
                 }
                 Text(
@@ -408,10 +450,10 @@ fun SessionItem(session: Session) {
             val appColor = if (session.appType == "Instagram") InstagramGradient.first() else YouTubeGradient.first()
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(appColor.copy(alpha = 0.16f))
-                    .border(1.dp, appColor.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(appColor.copy(alpha = 0.10f))
+                    .border(1.dp, appColor.copy(alpha = 0.20f), RoundedCornerShape(5.dp))
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Text(session.appType, color = appColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
