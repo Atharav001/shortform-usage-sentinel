@@ -27,6 +27,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,11 +53,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.airbnb.lottie.compose.LottieAnimation
-import com.airbnb.lottie.compose.LottieCompositionSpec
-import com.airbnb.lottie.compose.LottieConstants
-import com.airbnb.lottie.compose.animateLottieCompositionAsState
-import com.airbnb.lottie.compose.rememberLottieComposition
 import com.example.scrollersdashboard.R
 import com.example.scrollersdashboard.ui.theme.BrainConcernedOrange
 import com.example.scrollersdashboard.ui.theme.BrainHealthyPink
@@ -212,28 +211,26 @@ fun BrainLottieLayer(
     state: BrainState,
     modifier: Modifier = Modifier
 ) {
-    val composition by rememberLottieComposition(
-        LottieCompositionSpec.RawRes(state.animationRes)
-    )
-
-    val progress by animateLottieCompositionAsState(
-        composition = composition,
-        iterations = LottieConstants.IterateForever,
-        isPlaying = composition != null,
-        speed = 0.92f
-    )
-
-    if (composition != null) {
-        LottieAnimation(
-            composition = composition,
-            progress = { progress },
-            modifier = modifier
-        )
-    } else {
-        BrainMascotCanvasFallback(
-            color = state.fallbackColor,
-            modifier = modifier
-        )
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(0.78f)
+                .clip(CircleShape)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xFF2B4248).copy(alpha = 0.90f), Color(0xFF162B31).copy(alpha = 0.94f))
+                    )
+                )
+                .border(1.dp, state.fallbackColor.copy(alpha = 0.35f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Psychology,
+                contentDescription = state.message,
+                tint = state.fallbackColor,
+                modifier = Modifier.fillMaxSize(0.48f)
+            )
+        }
     }
 }
 
