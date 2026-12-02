@@ -145,8 +145,6 @@ fun GlassmorphicCard(
         label = "glassScale"
     )
 
-    val borderAlpha = if (isHovered) 0.20f else 0.12f
-
     val shape = RoundedCornerShape(cornerRadius)
 
     Box(
@@ -172,47 +170,12 @@ fun GlassmorphicCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(shape)
+                .liquidGlassSurface(
+                    radius = cornerRadius,
+                    emphasized = style == GlassStyle.Elevated,
+                    accent = glowColor ?: com.example.scrollersdashboard.ui.theme.GlassAccent
+                )
         ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(com.example.scrollersdashboard.ui.theme.OnyxSurface)
-        )
-
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .border(1.dp, Color.White.copy(alpha = borderAlpha), RoundedCornerShape(cornerRadius))
-                .drawBehind {
-                    drawRoundRect(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.White.copy(alpha = 0.15f),
-                                Color.Transparent
-                            ),
-                            startY = 0f,
-                            endY = 2.dp.toPx().coerceAtLeast(1f)
-                        ),
-                        cornerRadius = CornerRadius(cornerRadius.toPx()),
-                        size = size.copy(height = 2.dp.toPx().coerceAtLeast(1f))
-                    )
-                    if (style == GlassStyle.Elevated) {
-                        glowColor?.let { glow ->
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(glow.copy(alpha = 0.12f), Color.Transparent),
-                                    center = Offset(size.width / 2f, size.height * 0.35f),
-                                    radius = size.minDimension * 0.45f
-                                ),
-                                radius = size.minDimension * 0.45f,
-                                center = Offset(size.width / 2f, size.height * 0.35f)
-                            )
-                        }
-                    }
-                }
-        )
-
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -259,16 +222,6 @@ fun AnimatedGlowNumberText(
         label = "glowNumber"
     ) { target ->
         Box(contentAlignment = Alignment.Center) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                Text(
-                    text = target,
-                    style = style,
-                    color = glowColor.copy(alpha = 0.4f),
-                    modifier = Modifier
-                        .blur(16.dp)
-                        .graphicsLayer { alpha = 0.85f }
-                )
-            }
             Text(text = target, style = style)
         }
     }

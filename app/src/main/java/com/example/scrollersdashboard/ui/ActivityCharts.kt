@@ -80,10 +80,10 @@ fun scrollCountTier(count: Int): Int = when {
 }
 
 fun tierGradient(tier: Int): List<Color> = when (tier) {
-    0 -> listOf(Color(0xFF34D399), Color(0xFF14B8A6))
-    1 -> listOf(Color(0xFFFBBF24), Color(0xFFFB923C))
-    2 -> listOf(Color(0xFFFB923C), Color(0xFFEF4444))
-    else -> listOf(Color(0xFFEF4444), Color(0xFF991B1B))
+    0 -> listOf(Color(0xFFA6DEC9), Color(0xFF74C4AC))
+    1 -> listOf(Color(0xFFE2CE9C), Color(0xFFC9AE78))
+    2 -> listOf(Color(0xFFE0AF92), Color(0xFFC88E7B))
+    else -> listOf(Color(0xFFD99594), Color(0xFFB97178))
 }
 
 fun tierBrainEmoji(tier: Int): String = when (tier) {
@@ -94,10 +94,10 @@ fun tierBrainEmoji(tier: Int): String = when (tier) {
 }
 
 fun tierBrainTint(tier: Int): Color = when (tier) {
-    0 -> Color(0xFF34D399)
-    1 -> Color(0xFFFBBF24)
-    2 -> Color(0xFFFB923C)
-    else -> Color(0xFFEF4444)
+    0 -> Color(0xFF8BD2B8)
+    1 -> Color(0xFFD6BD85)
+    2 -> Color(0xFFD7A087)
+    else -> Color(0xFFC98085)
 }
 
 fun brainMessageForCount(count: Int): String = when (scrollCountTier(count)) {

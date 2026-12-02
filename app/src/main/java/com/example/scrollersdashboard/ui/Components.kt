@@ -53,7 +53,7 @@ fun SectionTitle(title: String, icon: ImageVector) {
             modifier = Modifier
                 .size(32.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(CobaltPremium.copy(alpha = 0.1f)),
+                .background(CobaltPremium.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -65,11 +65,11 @@ fun SectionTitle(title: String, icon: ImageVector) {
         }
         Spacer(modifier = Modifier.width(12.dp))
         Text(
-            text = title.uppercase(),
+            text = title,
             color = Color.White,
-            fontSize = 13.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 1.sp
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp
         )
     }
 }
@@ -91,9 +91,7 @@ fun AlertLimitCardReplica(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(CardBackground)
-            .border(1.dp, borderColor, RoundedCornerShape(24.dp))
+            .liquidGlassSurface(24.dp)
             .padding(20.dp)
     ) {
         Column {
@@ -324,39 +322,17 @@ fun Modifier.liquidGlassCard(
     elevation: Dp = 1.5.dp,
     alpha: Float = 0.15f
 ): Modifier = this.then(
-    Modifier
-        .clip(RoundedCornerShape(cornerRadius))
-        .background(CardBackground)
-        .drawWithCache {
-            val borderBrush = Brush.linearGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.17f),
-                    Color.White.copy(alpha = 0.07f),
-                    Color.White.copy(alpha = 0.11f)
-                ),
-                start = Offset(0f, 0f),
-                end = Offset(size.width, size.height)
-            )
-            onDrawWithContent {
-                drawContent()
-                drawRoundRect(
-                    brush = borderBrush,
-                    cornerRadius = CornerRadius(cornerRadius.toPx()),
-                    style = Stroke(width = 1.2.dp.toPx())
-                )
-            }
-        }
+    Modifier.liquidGlassSurface(cornerRadius)
 )
 
 fun Modifier.marbleBackground(): Modifier = this.then(
     Modifier.drawBehind {
+        drawRect(Brush.verticalGradient(listOf(WarmBaseTop, WarmBaseMid, ObsidianBlack)))
         drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    com.example.scrollersdashboard.ui.theme.WarmBaseTop,
-                    com.example.scrollersdashboard.ui.theme.WarmBaseMid,
-                    ObsidianBlack
-                )
+            Brush.radialGradient(
+                colors = listOf(GlassAccent.copy(alpha = 0.11f), Color.Transparent),
+                center = Offset(size.width * 0.82f, size.height * 0.02f),
+                radius = size.width.coerceAtLeast(1f) * 1.25f
             )
         )
     }
@@ -595,10 +571,8 @@ fun NeumorphicTabSwitcher(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(CardBackground)
-            .border(1.dp, GlassBorder, RoundedCornerShape(24.dp))
-            .padding(6.dp),
+            .liquidGlassSurface(20.dp)
+            .padding(5.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         tabs.forEach { tab ->
@@ -607,18 +581,21 @@ fun NeumorphicTabSwitcher(
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(RoundedCornerShape(16.dp))
                     .then(
-                        if (isSelected) Modifier.background(com.example.scrollersdashboard.ui.theme.CobaltPremium.copy(alpha = 0.28f)) else Modifier
+                        if (isSelected) Modifier
+                            .background(GlassAccent.copy(alpha = 0.18f))
+                            .border(1.dp, GlassAccent.copy(alpha = 0.24f), RoundedCornerShape(16.dp))
+                        else Modifier
                     )
                     .clickable { onTabSelected(tab) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     tab,
-                    color = if (isSelected) Color.White else Gray500,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    fontSize = 13.sp
+                    color = if (isSelected) Color.White else Gray400,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                    fontSize = 14.sp
                 )
             }
         }

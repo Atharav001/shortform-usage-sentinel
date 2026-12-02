@@ -51,12 +51,5 @@ val ToggleTrackOff = Color(0xFF333333)
 
 @Composable
 fun Modifier.modernGlassy(isDarkMode: Boolean): Modifier = this.then(
-    Modifier
-        .clip(RoundedCornerShape(28.dp))
-        .background(CardBackground)
-        .border(
-            1.dp,
-            GlassBorder,
-            RoundedCornerShape(28.dp)
-        )
+    Modifier.liquidGlassSurface(28.dp)
 )

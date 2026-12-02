@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -99,7 +100,13 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
         setContent {
             var isDarkMode by remember { mutableStateOf(true) }
             var currentScreen by remember { mutableStateOf("dashboard") }
@@ -164,12 +171,12 @@ class MainActivity : FragmentActivity() {
                 val isServiceEnabled = remember(refreshKey) { isAccessibilityServiceEnabled(context, ScrollerAccessibilityService::class.java) }
                 val isOverlayEnabled = remember(refreshKey) { isOverlayPermissionEnabled(context) }
 
-                var hasDismissedPrompt by remember(refreshKey) { mutableStateOf(false) }
+                var hasDismissedPrompt by remember { mutableStateOf(false) }
 
                 val anyDisabled = !isUsageAccessEnabled || !isServiceEnabled || !isOverlayEnabled
                 val vitalMissing = !isServiceEnabled
 
-                if (anyDisabled && !hasDismissedPrompt) {
+                if (vitalMissing || (anyDisabled && !hasDismissedPrompt)) {
                     Dialog(
                         onDismissRequest = { if (!vitalMissing) hasDismissedPrompt = true },
                         properties = DialogProperties(
@@ -181,9 +188,7 @@ class MainActivity : FragmentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(0.92f)
-                                .clip(RoundedCornerShape(32.dp))
-                                .background(OnyxSurface)
-                                .border(1.dp, GlassBorder, RoundedCornerShape(32.dp))
+                                .liquidGlassSurface(28.dp, emphasized = true)
                                 .padding(28.dp)
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -209,7 +214,7 @@ class MainActivity : FragmentActivity() {
                                     "Permissions Required", 
                                     color = Color.White, 
                                     fontSize = 22.sp, 
-                                    fontWeight = FontWeight.Black,
+                                    fontWeight = FontWeight.SemiBold,
                                     textAlign = TextAlign.Center
                                 )
                                 
@@ -240,9 +245,9 @@ class MainActivity : FragmentActivity() {
                                         .padding(16.dp),
                                     verticalArrangement = Arrangement.spacedBy(16.dp)
                                 ) {
-                                    PermissionItemRow("User Usage Access (Vital)", isUsageAccessEnabled)
-                                    PermissionItemRow("Accessibility Service (Vital)", isServiceEnabled)
-                                    PermissionItemRow("Overlay Permission", isOverlayEnabled)
+                                    PermissionItemRow("Usage access", isUsageAccessEnabled)
+                                    PermissionItemRow("Accessibility access", isServiceEnabled)
+                                    PermissionItemRow("Floating counter", isOverlayEnabled)
                                 }
                                 
                                 Spacer(modifier = Modifier.height(32.dp))
@@ -292,15 +297,14 @@ class MainActivity : FragmentActivity() {
                                             else -> "Enable Overlay"
                                         }
                                         Box(
-                                            modifier = Modifier.fillMaxSize().background(Brush.linearGradient(TealGradient)),
+                                            modifier = Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xFFA7DDCE), Color(0xFF82C8BA)))),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
-                                                btnText.uppercase(), 
-                                                color = Color.White, 
-                                                fontWeight = FontWeight.Black,
-                                                fontSize = 12.sp,
-                                                letterSpacing = 1.sp
+                                                btnText,
+                                                color = ObsidianBlack,
+                                                fontWeight = FontWeight.SemiBold,
+                                                fontSize = 14.sp
                                             )
                                         }
                                     }
@@ -577,7 +581,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp)
             ) {
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -585,11 +589,12 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Your activity", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = Gray400, fontSize = 14.sp)
+                        Text("Your activity", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.8).sp)
+                        Spacer(modifier = Modifier.height(3.dp))
+                        Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = Gray400, fontSize = 13.sp)
                     }
-                    IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(44.dp).clip(CircleShape).background(CardBackground).border(1.dp, GlassBorder, CircleShape)) {
-                        Icon(Icons.Default.Settings, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(44.dp).liquidGlassSurface(22.dp)) {
+                        Icon(Icons.Default.Settings, "Settings", tint = Gray300, modifier = Modifier.size(20.dp))
                     }
                 }
 
@@ -610,11 +615,11 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                 ) {
                     BrainMascot(
                         scrollCount = instagramCount + youtubeCount,
-                        modifier = Modifier.padding(vertical = 24.dp)
+                        modifier = Modifier.padding(vertical = 12.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
                 AnimatedVisibility(
                     visible = true,
@@ -623,7 +628,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     GlassmorphicCard(
                         modifier = Modifier.fillMaxWidth(),
                         depth = GlassDepthLevel.Front,
-                        style = GlassStyle.Plain,
+                        style = GlassStyle.Elevated,
                         cornerRadius = 24.dp,
                         celebrationKey = milestoneCelebrationKey
                     ) {
@@ -633,7 +638,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
-                                Text("TOTAL USAGE", color = Gray500, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                Text("Screen time today", color = Gray400, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                                 Spacer(modifier = Modifier.height(4.dp))
                                 AnimatedUsageTimeText(
                                     millis = instagramTime + youtubeTime,
@@ -756,18 +761,13 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                                 it.size.height / 2f
                             )
                         }
-                        .shadow(
-                            elevation = 12.dp,
-                            shape = RoundedCornerShape(18.dp),
-                            spotColor = CobaltPremium.copy(alpha = 0.5f)
-                        )
                         .clip(RoundedCornerShape(18.dp))
                         .background(
                             Brush.horizontalGradient(
-                                listOf(CobaltPremium, IndigoPremium, VioletPremium)
+                                listOf(Color(0xFFA7DDCE), Color(0xFF82C8BA))
                             )
                         )
-                        .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.42f), RoundedCornerShape(18.dp))
                         .clickable(
                             interactionSource = analysisPressed,
                             indication = null,
@@ -782,19 +782,19 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center
                     ) {
-                        Icon(Icons.Default.Analytics, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Default.Analytics, null, tint = ObsidianBlack, modifier = Modifier.size(22.dp))
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             "Deep Analysis",
-                            color = Color.White,
-                            fontWeight = FontWeight.Black,
+                            color = ObsidianBlack,
+                            fontWeight = FontWeight.SemiBold,
                             fontSize = 16.sp
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
                             null,
-                            tint = Color.White.copy(alpha = 0.95f),
+                            tint = ObsidianBlack,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -829,12 +829,12 @@ fun QuickStatCard(
         padding = PaddingValues(16.dp)
     ) {
         Column {
-            Text(title.uppercase(), color = Gray500, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+            Text(title, color = Gray400, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             Spacer(modifier = Modifier.height(4.dp))
             if (animateValue) {
-                Text(value, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text(value, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
             } else {
-                Text(value, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text(value, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
             }
             Text(subtitle, color = Gray400, fontSize = 11.sp)
         }
@@ -843,40 +843,16 @@ fun QuickStatCard(
 
 @Composable
 fun BottomNavigationBar(onStats: (Offset) -> Unit, onGoals: (Offset) -> Unit, onHistory: (Offset) -> Unit) {
-    val navShape = RoundedCornerShape(22.dp)
-    val navScrim = Color(0xFF08080F).copy(alpha = 0.94f)
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 14.dp)
             .height(74.dp)
-            .clip(navShape)
+            .liquidGlassSurface(24.dp, emphasized = true)
     ) {
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .background(navScrim)
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .blur(36.dp)
-                    .background(Color.Black.copy(alpha = 0.35f))
-            )
-        }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .border(1.dp, Color.White.copy(alpha = 0.08f), navShape)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.06f),
-                            Color.Transparent
-                        )
-                    )
-                )
                 .padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -903,7 +879,7 @@ fun BottomNavItem(label: String, icon: ImageVector, isSelected: Boolean, modifie
         label = "navScale"
     )
     val tint by animateColorAsState(
-        targetValue = if (isSelected) CobaltPremium else if (isPressed) Color.White.copy(alpha = 0.7f) else Gray500,
+        targetValue = if (isSelected) GlassAccent else if (isPressed) Color.White.copy(alpha = 0.85f) else Gray400,
         animationSpec = tween(140),
         label = "navTint"
     )

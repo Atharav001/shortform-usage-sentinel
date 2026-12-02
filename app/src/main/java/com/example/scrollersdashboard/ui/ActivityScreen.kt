@@ -232,9 +232,7 @@ fun ActivityScreen(
                             onClick = { onBack(backCenter) },
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(CircleShape)
-                                .background(CardBackground)
-                                .border(1.dp, GlassBorder, CircleShape)
+                                .liquidGlassSurface(22.dp)
                                 .onGloballyPositioned {
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
@@ -242,7 +240,7 @@ fun ActivityScreen(
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Usage Analytics", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                        Text("Activity", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             },
@@ -271,9 +269,7 @@ fun ActivityScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(28.dp))
-                                .background(CardBackground)
-                                .border(1.dp, GlassBorder, RoundedCornerShape(28.dp))
+                                .liquidGlassSurface(28.dp, emphasized = true)
                                 .padding(20.dp)
                         ) {
                             AnimatedContent(
@@ -386,9 +382,7 @@ fun SessionItem(session: Session) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(CardBackground)
-            .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+            .liquidGlassSurface(20.dp)
             .padding(16.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -411,14 +405,15 @@ fun SessionItem(session: Session) {
                 )
             }
             
-            val appGradient = if (session.appType == "Instagram") InstagramGradient else YouTubeGradient
+            val appColor = if (session.appType == "Instagram") InstagramGradient.first() else YouTubeGradient.first()
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Brush.linearGradient(appGradient))
+                    .background(appColor.copy(alpha = 0.16f))
+                    .border(1.dp, appColor.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
-                Text(session.appType.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
+                Text(session.appType, color = appColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

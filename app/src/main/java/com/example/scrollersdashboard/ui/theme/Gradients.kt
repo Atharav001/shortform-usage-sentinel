@@ -6,17 +6,17 @@ import androidx.compose.ui.graphics.Color
 object AppGradients {
     val WarmBackground = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF2D1B2E),
-            Color(0xFF1A1625),
-            Color(0xFF0F0D1E)
+            Color(0xFF142830),
+            Color(0xFF101F26),
+            Color(0xFF09151A)
         )
     )
 
     val EmberGlow = Brush.verticalGradient(
         colors = listOf(
-            Color(0xFF3D2C3D),
-            Color(0xFF1F1625),
-            Color(0xFF0D0A14)
+            Color(0xFF284038),
+            Color(0xFF132B2A),
+            Color(0xFF09151A)
         )
     )
 
@@ -29,26 +29,26 @@ object AppGradients {
 
     val InstagramRing = Brush.sweepGradient(
         colors = listOf(
-            Color(0xFFF56040),
-            Color(0xFFFCAF45),
-            Color(0xFFF56040)
+            Color(0xFFD0A3B7),
+            Color(0xFFC47D91),
+            Color(0xFFD0A3B7)
         )
     )
 
     val YouTubeRing = Brush.sweepGradient(
         colors = listOf(
-            Color(0xFFFF0000),
-            Color(0xFFCC0000),
-            Color(0xFFFF0000)
+            Color(0xFFD98D89),
+            Color(0xFFC57573),
+            Color(0xFFD98D89)
         )
     )
 
     val HabitsAccent = Brush.linearGradient(
-        colors = listOf(Color(0xFF6EE7B7), Color(0xFF34D399))
+        colors = listOf(Color(0xFFA6DEC9), Color(0xFF78C6AD))
     )
 
     val TasksAccent = Brush.linearGradient(
-        colors = listOf(Color(0xFFFCD34D), Color(0xFFF59E0B))
+        colors = listOf(Color(0xFFB8CEC1), Color(0xFF91B9AD))
     )
 
     val SoftDelete = Brush.horizontalGradient(

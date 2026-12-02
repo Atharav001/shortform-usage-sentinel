@@ -107,16 +107,14 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                         onClick = { saveAndGoBack(backCenter) },
                         modifier = Modifier
                             .size(44.dp)
-                            .clip(CircleShape)
-                            .background(CardBackground)
-                            .border(1.dp, GlassBorder, CircleShape)
+                            .liquidGlassSurface(22.dp)
                             .onGloballyPositioned {
                                 backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                             }
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
                     }
-                    Text("Settings", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                    Text("Settings", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -241,9 +239,7 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .background(CardBackground)
-                                        .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+                                        .liquidGlassSurface(20.dp)
                                         .padding(16.dp)
                                 ) {
                                     Column {
@@ -366,9 +362,7 @@ fun TrackingControlCardReplica(title: String, isTracking: Boolean, onToggle: () 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(CardBackground)
-            .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+            .liquidGlassSurface(20.dp)
             .clickable { onToggle() }
             .padding(16.dp)
     ) {

@@ -94,9 +94,9 @@ import kotlin.random.Random
 
 private val RingBounceEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 
-private val GoalsAccent = Color(0xFFF59E0B)
-private val GoalsEmerald = Color(0xFF34D399)
-private val GoalsTeal = Color(0xFF10B981)
+private val GoalsAccent = Color(0xFFA9DDD0)
+private val GoalsEmerald = Color(0xFF80D1B1)
+private val GoalsTeal = Color(0xFF74BFAE)
 private val EmeraldTealGradient = AppGradients.HabitsAccent
 private val HoverEasing = CubicBezierEasing(0f, 0f, 0.2f, 1f)
 
@@ -156,12 +156,8 @@ fun GlassHabitTextField(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    if (isFocused) Color.White.copy(alpha = 0.07f)
-                    else Color.White.copy(alpha = 0.04f)
-                )
-                .border(1.5.dp, borderColor, RoundedCornerShape(16.dp))
+                .liquidGlassSurface(16.dp)
+                .border(1.dp, borderColor, RoundedCornerShape(16.dp))
                 .drawBehind {
                     if (isFocused) {
                         drawRoundRect(
@@ -415,9 +411,8 @@ fun GlassGoalListItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .liquidGlassSurface(16.dp)
                 .background(bgColor)
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp))
                 .clickable { onToggle() }
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart
@@ -596,21 +591,8 @@ fun GoalsProgressCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(8.dp, RoundedCornerShape(20.dp), spotColor = Color.Black.copy(alpha = 0.36f))
-                .clip(RoundedCornerShape(20.dp))
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+                .liquidGlassSurface(20.dp, emphasized = true)
         ) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .then(
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            Modifier.blur(24.dp)
-                        } else Modifier
-                    )
-                    .background(Color.White.copy(alpha = 0.06f))
-            )
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -633,32 +615,20 @@ fun GoalsProgressCard(
                 }
 
                 Text(
-                    "TODAY'S COMPLETION",
-                    color = Gray500,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 1.sp
+                    "Today's progress",
+                    color = Gray400,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Box(contentAlignment = Alignment.Center) {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        Text(
-                            text = "$percent%",
-                            style = TextStyle(
-                                fontSize = 64.sp,
-                                fontWeight = FontWeight.Black,
-                                brush = EmeraldTealGradient
-                            ),
-                            modifier = Modifier.blur(16.dp).graphicsLayer { alpha = 0.3f }
-                        )
-                    }
                     Text(
                         text = "$percent%",
                         style = TextStyle(
-                            fontSize = 64.sp,
-                            fontWeight = FontWeight.Black,
-                            brush = EmeraldTealGradient
+                            fontSize = 56.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.White
                         )
                     )
                 }

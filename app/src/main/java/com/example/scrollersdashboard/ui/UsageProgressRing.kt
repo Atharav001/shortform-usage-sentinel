@@ -43,8 +43,8 @@ import kotlin.math.sin
 
 private val RingBounceEasing = CubicBezierEasing(0.34f, 1.56f, 0.64f, 1f)
 
-val InstagramRingGradient = listOf(Color(0xFFF56040), Color(0xFFFCAF45))
-val YouTubeRingGradient = listOf(Color(0xFFFF0000), Color(0xFFCC0000))
+val InstagramRingGradient = listOf(Color(0xFFD0A3B7), Color(0xFFC47D91))
+val YouTubeRingGradient = listOf(Color(0xFFD98D89), Color(0xFFC57573))
 
 @Composable
 fun UsageProgressRing(
@@ -159,35 +159,6 @@ fun UsageProgressRing(
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && animatedProgress > 0.01f) {
-            Canvas(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .blur(8.dp)
-                    .graphicsLayer { alpha = 0.7f }
-            ) {
-                val strokeWidth = 8.dp.toPx()
-                val diameter = size.minDimension - strokeWidth
-                val topLeft = Offset(
-                    (size.width - diameter) / 2f,
-                    (size.height - diameter) / 2f
-                )
-                drawArc(
-                    brush = Brush.sweepGradient(
-                        colors = progressColors + progressColors.first(),
-                        center = Offset(size.width / 2f, size.height / 2f)
-                    ),
-                    startAngle = -90f,
-                    sweepAngle = 360f * animatedProgress,
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = Size(diameter, diameter),
-                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                    alpha = 0.55f
-                )
-            }
-        }
-
         if (showSparkle) {
             GoalSparkleOverlay(
                 modifier = Modifier.fillMaxSize(),
@@ -203,14 +174,14 @@ fun UsageProgressRing(
                 style = androidx.compose.ui.text.TextStyle(
                     color = Color.White,
                     fontSize = 48.sp,
-                    fontWeight = FontWeight.Black
+                    fontWeight = FontWeight.SemiBold
                 )
             )
             Text(
                 text = "/$dailyGoal",
-                color = Color.White.copy(alpha = 0.6f),
+                color = Color.White.copy(alpha = 0.68f),
                 fontSize = 16.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Medium
             )
         }
     }

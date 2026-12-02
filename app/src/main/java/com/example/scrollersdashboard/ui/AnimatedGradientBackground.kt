@@ -28,8 +28,8 @@ import com.example.scrollersdashboard.ui.theme.CobaltPremium
 import com.example.scrollersdashboard.ui.theme.IndigoPremium
 import com.example.scrollersdashboard.ui.theme.SlateBlue
 
-private val PremiumBase = Color(0xFF0A111C)
-private val PremiumMid = Color(0xFF101C2B)
+private val PremiumBase = Color(0xFF09151A)
+private val PremiumMid = Color(0xFF142830)
 
 @Composable
 fun AnimatedGradientBackground(
@@ -40,11 +40,7 @@ fun AnimatedGradientBackground(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(PremiumBase, PremiumMid, PremiumBase)
-                    )
-                )
+                .marbleBackground()
         )
 
         content()

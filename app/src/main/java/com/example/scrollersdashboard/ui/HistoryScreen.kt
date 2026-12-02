@@ -149,9 +149,7 @@ fun HistoryScreen(
                             onClick = { onBack(backCenter) },
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(CircleShape)
-                                .background(CardBackground)
-                                .border(1.dp, GlassBorder, CircleShape)
+                                .liquidGlassSurface(22.dp)
                                 .onGloballyPositioned {
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
@@ -159,7 +157,7 @@ fun HistoryScreen(
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("Usage History", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                        Text("History", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             },
@@ -347,9 +345,7 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
 fun ModernInsightCard(modifier: Modifier, icon: ImageVector, color: Color, title: String, value: String) {
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(CardBackground)
-            .border(1.dp, GlassBorder, RoundedCornerShape(24.dp))
+            .liquidGlassSurface(24.dp)
             .padding(16.dp)
     ) {
         Column {
@@ -368,9 +364,7 @@ fun ModernMonthlySummaryCard(summary: HistoryMonthlySummary) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(CardBackground)
-            .border(1.dp, GlassBorder, RoundedCornerShape(24.dp))
+            .liquidGlassSurface(24.dp)
             .padding(20.dp)
     ) {
         Column {
@@ -440,32 +434,8 @@ fun WeeklyComparisonHeroCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(12.dp, RoundedCornerShape(24.dp), spotColor = Color.Black.copy(alpha = 0.4f))
-            .clip(RoundedCornerShape(24.dp))
+            .liquidGlassSurface(24.dp, emphasized = true)
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .blur(28.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.04f))
-                        )
-                    )
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(CardBackground)
-            )
-        }
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
-        )
         Column(modifier = Modifier.padding(24.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -592,8 +562,7 @@ private fun WeeklyStatPill(
 
 @Composable
 fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
-    val goldStart = Color(0xFFF59E0B)
-    val goldEnd = Color(0xFFD97706)
+    val goldStart = Color(0xFFD7BE8F)
     val infiniteTransition = rememberInfiniteTransition(label = "trophySpin")
     val rotation by infiniteTransition.animateFloat(
         initialValue = -8f,
@@ -605,27 +574,17 @@ fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
         label = "trophyRotation"
     )
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .blur(12.dp)
-                    .background(goldStart.copy(alpha = 0.35f), RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-            )
-        }
+    Box(modifier = Modifier.fillMaxWidth().liquidGlassSurface(20.dp, emphasized = true, accent = goldStart)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp))
-                .background(Brush.linearGradient(listOf(goldStart, goldEnd)))
                 .padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = goldStart,
                     modifier = Modifier
                         .size(40.dp)
                         .graphicsLayer { rotationZ = rotation }
@@ -634,7 +593,7 @@ fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
                 Column {
                     Text(
                         "HALL OF FAME",
-                        color = Color.White.copy(alpha = 0.85f),
+                        color = Gray400,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.5.sp
@@ -654,9 +613,9 @@ fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
 @Composable
 fun PremiumAchievementCard(achievement: Achievement) {
     val glowColor = when (achievement.rarity) {
-        AchievementRarity.COMMON -> Color(0xFF3B82F6)
-        AchievementRarity.RARE -> Color(0xFFA855F7)
-        AchievementRarity.EPIC -> Color(0xFFF59E0B)
+        AchievementRarity.COMMON -> GlassAccent
+        AchievementRarity.RARE -> Color(0xFFB7BCD9)
+        AchievementRarity.EPIC -> Color(0xFFD7BE8F)
     }
     val shape = RoundedCornerShape(20.dp)
 
@@ -664,45 +623,8 @@ fun PremiumAchievementCard(achievement: Achievement) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .shadow(if (achievement.unlocked) 6.dp else 0.dp, shape, spotColor = Color.Black.copy(alpha = 0.3f))
-            .clip(shape)
+            .liquidGlassSurface(20.dp, accent = glowColor)
     ) {
-        if (achievement.unlocked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .blur(24.dp)
-                    .background(Color.White.copy(alpha = 0.06f))
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .matchParentSize()
-                    .background(Color.White.copy(alpha = if (achievement.unlocked) 0.06f else 0.02f))
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .then(
-                    if (achievement.unlocked) {
-                        Modifier.border(1.dp, Color.White.copy(alpha = 0.10f), shape)
-                    } else {
-                        Modifier.drawBehind {
-                            drawRoundRect(
-                                color = Color.White.copy(alpha = 0.15f),
-                                cornerRadius = CornerRadius(20.dp.toPx()),
-                                style = Stroke(
-                                    width = 1.dp.toPx(),
-                                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))
-                                )
-                            )
-                        }
-                    }
-                )
-        )
-
         Row(
             modifier = Modifier.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -753,7 +675,7 @@ fun PremiumAchievementCard(achievement: Achievement) {
                 if (achievement.unlocked) {
                     Text(
                         achievement.date.uppercase(),
-                        color = Color(0xFFF59E0B).copy(alpha = 0.8f),
+                        color = glowColor,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
                         modifier = Modifier.padding(top = 6.dp)
