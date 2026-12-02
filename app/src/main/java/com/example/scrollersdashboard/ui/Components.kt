@@ -19,6 +19,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
@@ -26,6 +27,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,7 +66,7 @@ fun SectionTitle(title: String, icon: ImageVector) {
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = title,
-            color = Color.White,
+            color = AppInk,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.sp
@@ -101,12 +103,12 @@ fun AlertLimitCardReplica(
                         .background(gradient),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(24.dp))
+                    Icon(icon, null, tint = AppInk, modifier = Modifier.size(24.dp))
                 }
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
-                    Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
-                    Text(subtitle, color = Gray400, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    Text(title, color = AppInk, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                    Text(subtitle, color = AppMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                 }
             }
 
@@ -116,20 +118,20 @@ fun AlertLimitCardReplica(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.Black.copy(alpha = 0.2f))
-                    .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f))
+                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), RoundedCornerShape(10.dp))
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(instruction.uppercase(), color = Gray500, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text(instruction.uppercase(), color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                     BasicTextField(
                         value = value,
                         onValueChange = { input ->
                             if (input.length <= 5 && input.all { it.isDigit() }) onValueChange(input)
                         },
                         textStyle = TextStyle(
-                            color = Color.White,
+                            color = AppInk,
                             fontWeight = FontWeight.Black,
                             fontSize = 24.sp,
                             fontFamily = FontFamily.SansSerif
@@ -143,10 +145,10 @@ fun AlertLimitCardReplica(
                         keyboardActions = KeyboardActions(
                             onDone = { onDone() }
                         ),
-                        cursorBrush = Brush.verticalGradient(listOf(Color.White, Color.White))
+                        cursorBrush = Brush.verticalGradient(listOf(AppInk, AppInk))
                     )
                 }
-                Text(unit.uppercase(), color = Gray400, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                Text(unit.uppercase(), color = AppMuted, fontSize = 12.sp, fontWeight = FontWeight.Black)
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -156,7 +158,7 @@ fun AlertLimitCardReplica(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(footer, color = Gray500, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+                Text(footer, color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Medium)
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = null,
@@ -219,14 +221,14 @@ fun UsageCard(
 
             Text(
                 platformLabel,
-                color = Color.White.copy(alpha = 0.8f),
+                color = AppInk.copy(alpha = 0.8f),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold
             )
 
             Text(
                 screenTime,
-                color = Color.White.copy(alpha = 0.5f),
+                color = AppMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -282,13 +284,13 @@ fun MetricCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = scrollCount.toString(),
-                        color = Color.White,
+                        color = AppInk,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black
                     )
                     Text(
                         text = "/$dailyGoal",
-                        color = Gray500,
+                        color = AppSubtle,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -299,14 +301,14 @@ fun MetricCard(
             
             Text(
                 platform.replaceFirstChar { it.uppercase() },
-                color = Color.White,
+                color = AppInk,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold
             )
             
             Text(
                 screenTime,
-                color = Gray400,
+                color = AppMuted,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -323,18 +325,20 @@ fun Modifier.liquidGlassCard(
     Modifier.liquidGlassSurface(cornerRadius)
 )
 
-fun Modifier.marbleBackground(): Modifier = this.then(
-    Modifier.drawBehind {
-        drawRect(Brush.verticalGradient(listOf(WarmBaseTop, WarmBaseMid, ObsidianBlack)))
+fun Modifier.marbleBackground(): Modifier = composed {
+    val dark = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f
+    this.drawBehind {
+        drawRect(Brush.verticalGradient(if (dark) listOf(WarmBaseTop, WarmBaseMid, ObsidianBlack)
+            else listOf(Color(0xFFE9F2F7), Color(0xFFF5F8FA), Color(0xFFEBF1F5))))
         drawRect(
             Brush.radialGradient(
-                colors = listOf(GlassAccent.copy(alpha = 0.045f), Color.Transparent),
+                colors = listOf((if (dark) GlassAccent else Color(0xFF8BB9D8)).copy(alpha = if (dark) 0.07f else 0.23f), Color.Transparent),
                 center = Offset(size.width * 0.82f, size.height * 0.02f),
                 radius = size.width.coerceAtLeast(1f) * 1.25f
             )
         )
     }
-)
+}
 
 fun Modifier.liquidGlassButton(
     isDarkMode: Boolean,
@@ -479,7 +483,7 @@ fun ActivityRingCard(label: String, count: Int, target: Int, gradients: List<Col
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         "$count", 
-                        color = Color.White, 
+                        color = AppInk,
                         fontSize = 28.sp, 
                         fontWeight = FontWeight.Black,
                         fontFamily = FontFamily.SansSerif
@@ -497,7 +501,7 @@ fun ActivityRingCard(label: String, count: Int, target: Int, gradients: List<Col
             
             Text(
                 label.uppercase(), 
-                color = Color.White, 
+                color = AppInk,
                 fontSize = 11.sp, 
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.2.sp
@@ -552,10 +556,10 @@ fun BentoLegendItem(color: Color, label: String, count: Int, textColor: Color, s
                 .background(Brush.linearGradient(listOf(color, color.copy(alpha = 0.6f))))
         )
         Spacer(modifier = Modifier.width(16.dp))
-        Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = AppInk, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         Spacer(modifier = Modifier.weight(1f))
-        Text("$count", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-        Text(" scrolls", color = Gray500, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 4.dp))
+        Text("$count", color = AppInk, fontSize = 20.sp, fontWeight = FontWeight.Black)
+        Text(" scrolls", color = AppSubtle, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -591,7 +595,7 @@ fun NeumorphicTabSwitcher(
             ) {
                 Text(
                     tab,
-                    color = if (isSelected) Color.White else Gray400,
+                    color = if (isSelected) AppInk else AppMuted,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     fontSize = 14.sp
                 )

@@ -55,6 +55,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.scrollersdashboard.ui.theme.AppInk
+import com.example.scrollersdashboard.ui.theme.AppMuted
+import com.example.scrollersdashboard.ui.theme.AppSubtle
 import com.example.scrollersdashboard.ui.theme.GlassBorder
 import com.example.scrollersdashboard.ui.theme.CobaltPremium
 import com.example.scrollersdashboard.ui.theme.Gray400
@@ -166,7 +169,7 @@ fun EnhancedActivityBarChart(
                     yTicks.forEach { tick ->
                         Text(
                             text = tick.toString(),
-                            color = Gray500,
+                            color = AppSubtle,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.End,
@@ -257,7 +260,7 @@ fun EnhancedActivityBarChart(
                         if (visible) {
                             Text(
                                 text = entry.label,
-                                color = if (isHighlighted) Color.White else Gray400,
+                                color = if (isHighlighted) AppInk else AppMuted,
                                 fontSize = if (data.size > 20) 8.sp else 9.sp,
                                 fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
                                 maxLines = 1,
@@ -289,7 +292,7 @@ private fun GlassBarTooltip(count: Int, message: String, modifier: Modifier = Mo
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("$count scrolls", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text("$count scrolls", color = AppInk, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Text(message, color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp)
     }
 }
@@ -342,7 +345,7 @@ fun HeatmapCalendarView(
                 }
                 Text(
                     monthTitle,
-                    color = Color.White,
+                    color = AppInk,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -364,7 +367,7 @@ fun HeatmapCalendarView(
                 daysOfWeek.forEach {
                     Text(
                         it,
-                        color = Gray500,
+                        color = AppSubtle,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
                         modifier = Modifier.weight(1f),
@@ -445,7 +448,7 @@ private fun HeatmapDayCell(day: CalendarDay, modifier: Modifier = Modifier) {
         if (showTooltip && day.date != 0) {
             Text(
                 text = if (day.hasActivity) "${day.totalScrolls} scrolls" else "No activity",
-                color = Color.White,
+                color = AppInk,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -460,7 +463,7 @@ private fun HeatmapDayCell(day: CalendarDay, modifier: Modifier = Modifier) {
         if (day.date != 0) {
             Text(
                 day.date.toString(),
-                color = Color.White.copy(alpha = 0.7f),
+                color = AppInk.copy(alpha = 0.7f),
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -526,6 +529,6 @@ private fun HeatmapLegendPill(label: String, color: Color, dimmed: Boolean = fal
             )
         }
         Spacer(modifier = Modifier.width(8.dp))
-        Text(label, color = Gray400, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = AppMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }

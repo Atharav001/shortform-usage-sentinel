@@ -28,6 +28,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.scrollersdashboard.*
+import com.example.scrollersdashboard.ui.theme.AppInk
+import com.example.scrollersdashboard.ui.theme.AppMuted
+import com.example.scrollersdashboard.ui.theme.AppSubtle
 import com.example.scrollersdashboard.ui.theme.BlueGradient
 import com.example.scrollersdashboard.ui.theme.EmeraldGradient
 import kotlinx.coroutines.launch
@@ -79,7 +82,7 @@ fun TodoHabitPanel(db: AppDatabase, appName: String, onDismiss: () -> Unit) {
                     ) {
                         Text(
                             "Daily Focus",
-                            color = Color.White,
+                            color = AppInk,
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = (-0.5).sp,
@@ -110,7 +113,7 @@ fun TodoHabitPanel(db: AppDatabase, appName: String, onDismiss: () -> Unit) {
                         if (todoTasks.isEmpty()) {
                             Text(
                                 "No tasks for today. Stay focused!",
-                                color = Color.White.copy(alpha = 0.5f),
+                                color = AppMuted,
                                 fontSize = 14.sp,
                                 modifier = Modifier.padding(vertical = 16.dp),
                                 textAlign = TextAlign.Center
@@ -146,7 +149,7 @@ fun TodoHabitPanel(db: AppDatabase, appName: String, onDismiss: () -> Unit) {
                         if (habitTasks.isEmpty()) {
                             Text(
                                 "No habits tracked",
-                                color = Color.White.copy(alpha = 0.5f),
+                                color = AppMuted,
                                 fontSize = 14.sp,
                                 modifier = Modifier.padding(vertical = 12.dp),
                                 textAlign = TextAlign.Center
@@ -188,7 +191,7 @@ fun TodoHabitPanel(db: AppDatabase, appName: String, onDismiss: () -> Unit) {
                             "Dismiss & Return", 
                             fontWeight = FontWeight.Bold, 
                             fontSize = 17.sp, 
-                            color = Color.White,
+                            color = AppInk,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -216,7 +219,7 @@ fun TodoHabitPanel(db: AppDatabase, appName: String, onDismiss: () -> Unit) {
                     ) {
                         Text(
                             "New ${if (dialogType == "todo") "Task" else "Habit"}",
-                            color = Color.White,
+                            color = AppInk,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -259,7 +262,7 @@ fun PanelSection(title: String, onAdd: () -> Unit, content: @Composable () -> Un
         ) {
             Text(
                 title.uppercase(),
-                color = Color.White.copy(alpha = 0.4f),
+                color = AppMuted,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.2.sp
@@ -268,7 +271,7 @@ fun PanelSection(title: String, onAdd: () -> Unit, content: @Composable () -> Un
                 onClick = onAdd,
                 modifier = Modifier.size(24.dp)
             ) {
-                Icon(Icons.Default.Add, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(18.dp))
+                Icon(Icons.Default.Add, null, tint = AppMuted, modifier = Modifier.size(18.dp))
             }
         }
         Spacer(modifier = Modifier.height(12.dp))

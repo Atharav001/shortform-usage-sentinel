@@ -32,6 +32,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.scrollersdashboard.ui.theme.AppInk
+import com.example.scrollersdashboard.ui.theme.AppMuted
+import com.example.scrollersdashboard.ui.theme.AppSubtle
 import com.example.scrollersdashboard.ui.theme.CobaltPremium
 import com.example.scrollersdashboard.ui.theme.GlassBorder
 import com.example.scrollersdashboard.ui.theme.Gray400
@@ -56,18 +59,18 @@ fun DashboardOverviewCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(RoundedCornerShape(2.dp)).background(CobaltPremium))
             Spacer(Modifier.width(8.dp))
-            Text("TODAY / REELS + SHORTS", color = Gray400, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
+            Text("TODAY / REELS + SHORTS", color = AppMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
         }
 
         Spacer(Modifier.height(16.dp))
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(totalScrolls.toString(), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.SemiBold, lineHeight = 52.sp)
-                Text("scrolls", color = Gray400, fontSize = 13.sp)
+                Text(totalScrolls.toString(), color = AppInk, fontSize = 48.sp, fontWeight = FontWeight.SemiBold, lineHeight = 52.sp)
+                Text("scrolls", color = AppMuted, fontSize = 13.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(formatMillisToTime(totalTimeMillis), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-                Text("app time", color = Gray400, fontSize = 13.sp)
+                Text(formatMillisToTime(totalTimeMillis), color = AppInk, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                Text("app time", color = AppMuted, fontSize = 13.sp)
             }
         }
 
@@ -75,10 +78,10 @@ fun DashboardOverviewCard(
         HorizontalDivider(color = GlassBorder)
         Spacer(Modifier.height(14.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("LAST 7 DAYS", color = Gray500, fontSize = 10.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
+            Text("LAST 7 DAYS", color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
             Text(
                 if (yesterdayTimeMillis > 0) "Yesterday  ${formatMillisToTime(yesterdayTimeMillis)}" else "Building your history",
-                color = Gray400,
+                color = AppMuted,
                 fontSize = 11.sp
             )
         }
@@ -90,7 +93,7 @@ fun DashboardOverviewCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             BrainLottieLayer(brainStateForScrollCount(totalScrolls), Modifier.size(30.dp))
             Spacer(Modifier.width(8.dp))
-            Text(brainStateForScrollCount(totalScrolls).message, color = Gray400, fontSize = 12.sp)
+            Text(brainStateForScrollCount(totalScrolls).message, color = AppMuted, fontSize = 12.sp)
         }
     }
 }
@@ -143,11 +146,11 @@ fun DashboardPlatformRow(
             }
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(platform, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                Text(formatMillisToTime(timeMillis), color = Gray500, fontSize = 11.sp)
+                Text(platform, color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                Text(formatMillisToTime(timeMillis), color = AppSubtle, fontSize = 11.sp)
             }
-            Text(count.toString(), color = if (overGoal) RosePremium else Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Text(" / $goal", color = Gray500, fontSize = 12.sp)
+            Text(count.toString(), color = if (overGoal) RosePremium else AppInk, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+            Text(" / $goal", color = AppSubtle, fontSize = 12.sp)
         }
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.08f))) {

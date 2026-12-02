@@ -34,7 +34,7 @@ private fun normalizedGap(value: String, fallback: Int) = (value.toIntOrNull() ?
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Unit) {
+fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onDarkModeChange: (Boolean) -> Unit, onBack: (Offset) -> Unit) {
     val scope = rememberCoroutineScope()
 
     var dailyIgLimit by remember { mutableStateOf("100") }
@@ -112,9 +112,9 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                                 backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                             }
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AppInk, modifier = Modifier.size(20.dp))
                     }
-                    Text("Settings", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Settings", color = AppInk, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
 
@@ -127,6 +127,23 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                     enter = fadeIn(tween(600)) + slideInVertically(tween(600)) { it / 8 }
                 ) {
                     Column {
+                        SectionTitle("Appearance", Icons.Default.Palette)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("Theme", color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text(if (isDarkMode) "Dark glass" else "Light glass", color = AppMuted, fontSize = 12.sp)
+                            }
+                            Switch(
+                                checked = isDarkMode,
+                                onCheckedChange = onDarkModeChange,
+                                colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
                         SectionTitle("Usage Limits", Icons.Default.EmojiEvents)
                         
                         AlertLimitCardReplica(
@@ -245,7 +262,7 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                                     Column {
                                         Text(
                                             "Overlay opacity",
-                                            color = Color.White,
+                                            color = AppInk,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp
                                         )
@@ -263,14 +280,14 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                                         )
                                         Text(
                                             "${(overlayOpacity * 100).toInt()}%",
-                                            color = Gray400,
+                                            color = AppMuted,
                                             fontSize = 12.sp
                                         )
                                     }
                                 }
                                 Text(
                                     "Drag the pill while viewing Reels or Shorts to reposition for this session.",
-                                    color = Gray500,
+                                    color = AppSubtle,
                                     fontSize = 11.sp,
                                     modifier = Modifier.padding(top = 8.dp, start = 4.dp)
                                 )
@@ -347,7 +364,7 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Uni
                         Spacer(modifier = Modifier.height(32.dp))
 
                         SectionTitle("History", Icons.Default.History)
-                        Text("Recorded scrolls remain in your history. Pausing tracking stops new counts but does not erase past activity.", color = Gray400, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+                        Text("Recorded scrolls remain in your history. Pausing tracking stops new counts but does not erase past activity.", color = AppMuted, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
 
                         Spacer(modifier = Modifier.height(120.dp))
                     }
@@ -375,11 +392,11 @@ fun TrackingControlCardReplica(title: String, isTracking: Boolean, onToggle: () 
                         .background(gradient), 
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                    Icon(icon, null, tint = AppInk, modifier = Modifier.size(20.dp))
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(title, color = AppInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     Text(if (isTracking) "ACTIVE" else "DISABLED", color = if (isTracking) EmeraldPremium else Gray500, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 }
             }

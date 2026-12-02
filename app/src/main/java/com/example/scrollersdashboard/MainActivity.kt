@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.*
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -90,6 +91,7 @@ class MainActivity : FragmentActivity() {
     companion object {
         private const val PREFS_NAME = "scrollers_prefs"
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
+        private const val KEY_DARK_MODE = "dark_mode"
         const val EXTRA_OPEN_SCREEN = "open_screen"
         const val SCREEN_ACTIVITY = "activity"
     }
@@ -108,7 +110,8 @@ class MainActivity : FragmentActivity() {
             window.isNavigationBarContrastEnforced = false
         }
         setContent {
-            var isDarkMode by remember { mutableStateOf(true) }
+            val appearancePrefs = remember { getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
+            var isDarkMode by remember { mutableStateOf(appearancePrefs.getBoolean(KEY_DARK_MODE, true)) }
             var currentScreen by remember { mutableStateOf("dashboard") }
             
             val scope = rememberCoroutineScope()
@@ -136,6 +139,12 @@ class MainActivity : FragmentActivity() {
             }
 
             ScrollersDashboardTheme(darkTheme = isDarkMode) {
+                SideEffect {
+                    WindowCompat.getInsetsController(window, window.decorView).apply {
+                        isAppearanceLightStatusBars = !isDarkMode
+                        isAppearanceLightNavigationBars = !isDarkMode
+                    }
+                }
                 val context = LocalContext.current
                 val activity = context as? MainActivity
                 val deepAnalysisReq by remember(activity) {
@@ -212,7 +221,7 @@ class MainActivity : FragmentActivity() {
                                 
                                 Text(
                                     "Permissions Required", 
-                                    color = Color.White, 
+                                    color = AppInk,
                                     fontSize = 22.sp, 
                                     fontWeight = FontWeight.SemiBold,
                                     textAlign = TextAlign.Center
@@ -228,7 +237,7 @@ class MainActivity : FragmentActivity() {
                                 
                                 Text(
                                     message,
-                                    color = Gray400,
+                                    color = AppMuted,
                                     fontSize = 15.sp,
                                     textAlign = TextAlign.Center,
                                     lineHeight = 22.sp
@@ -350,7 +359,7 @@ class MainActivity : FragmentActivity() {
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(ObsidianBlack)
+                                    .background(MaterialTheme.colorScheme.background)
                             ) {
                                 when (screen) {
                                     "activity" -> ActivityScreen(
@@ -362,6 +371,10 @@ class MainActivity : FragmentActivity() {
                                     "settings" -> SettingsScreen(
                                         db = db,
                                         isDarkMode = isDarkMode,
+                                        onDarkModeChange = { dark ->
+                                            isDarkMode = dark
+                                            appearancePrefs.edit().putBoolean(KEY_DARK_MODE, dark).apply()
+                                        },
                                         onBack = { _ -> navigateBack() }
                                     )
                                     "goals" -> GoalsScreen(
@@ -597,12 +610,12 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("Overview", color = Color.White, fontSize = 27.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
+                        Text("Overview", color = AppInk, fontSize = 27.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
                         Spacer(modifier = Modifier.height(2.dp))
-                        Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = Gray400, fontSize = 12.sp)
+                        Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = AppMuted, fontSize = 12.sp)
                     }
                     IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(40.dp).liquidGlassSurface(10.dp)) {
-                        Icon(Icons.Default.Settings, "Settings", tint = Gray300, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Settings, "Settings", tint = AppInk, modifier = Modifier.size(18.dp))
                     }
                 }
 
@@ -692,7 +705,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             "Open analytics",
-                            color = Color.White,
+                            color = AppInk,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
                             modifier = Modifier.weight(1f)
@@ -700,7 +713,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowForward,
                             null,
-                            tint = Gray400,
+                            tint = AppMuted,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -735,14 +748,14 @@ fun QuickStatCard(
         padding = PaddingValues(14.dp)
     ) {
         Column {
-            Text(title, color = Gray400, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = AppMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             Spacer(modifier = Modifier.height(8.dp))
             if (animateValue) {
-                Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                Text(value, color = AppInk, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             } else {
-                Text(value, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                Text(value, color = AppInk, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             }
-            Text(subtitle, color = Gray500, fontSize = 10.sp)
+            Text(subtitle, color = AppSubtle, fontSize = 10.sp)
         }
     }
 }
@@ -786,7 +799,7 @@ fun BottomNavItem(label: String, icon: ImageVector, isSelected: Boolean, modifie
         label = "navScale"
     )
     val tint by animateColorAsState(
-        targetValue = if (isSelected) GlassAccent else if (isPressed) Color.White.copy(alpha = 0.85f) else Gray400,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else if (isPressed) AppInk.copy(alpha = 0.85f) else AppMuted,
         animationSpec = tween(140),
         label = "navTint"
     )
@@ -844,7 +857,7 @@ fun GoalsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Unit) 
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Daily Goals", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp) },
+                    title = { Text("Daily Goals", color = AppInk, fontWeight = FontWeight.Black, fontSize = 20.sp) },
                     navigationIcon = {
                         var backCenter by remember { mutableStateOf(Offset.Zero) }
                         IconButton(onClick = { onBack(backCenter) }, modifier = Modifier.onGloballyPositioned { backCenter = it.positionInWindow() + Offset(it.size.width.toFloat() / 2f, it.size.height.toFloat() / 2f) }) {

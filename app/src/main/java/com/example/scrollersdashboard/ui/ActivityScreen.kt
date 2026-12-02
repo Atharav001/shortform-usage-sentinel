@@ -263,12 +263,12 @@ fun ActivityScreen(
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AppInk, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Column {
-                            Text("Analytics", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
-                            Text("Reels and Shorts", color = Gray400, fontSize = 12.sp)
+                            Text("Analytics", color = AppInk, fontSize = 26.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Reels and Shorts", color = AppMuted, fontSize = 12.sp)
                         }
                     }
                 }
@@ -285,7 +285,7 @@ fun ActivityScreen(
                     tabs = listOf("Day", "Week", "Month"),
                     selectedTab = selectedTab,
                     onTabSelected = { selectedTab = it },
-                    isDarkMode = true
+                    isDarkMode = isDarkMode
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -306,8 +306,8 @@ fun ActivityScreen(
                                 .padding(16.dp)
                         ) {
                             Column {
-                                Text("Scroll activity", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text(periodCaption, color = Gray500, fontSize = 11.sp)
+                                Text("Scroll activity", color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Text(periodCaption, color = AppSubtle, fontSize = 11.sp)
                                 Spacer(Modifier.height(18.dp))
                                 if (periodTotal == 0) {
                                     Box(
@@ -316,7 +316,7 @@ fun ActivityScreen(
                                     ) {
                                         Text(
                                             "No short-form scrolls recorded in this period",
-                                            color = Gray400,
+                                            color = AppMuted,
                                             fontSize = 12.sp,
                                             textAlign = TextAlign.Center
                                         )
@@ -343,7 +343,7 @@ fun ActivityScreen(
 
                     item {
                         Column(Modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
-                            Text("Sources", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text("Sources", color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             AnalyticsSourceRow("Instagram", instagramPeriodCount, periodTotal)
                             AnalyticsSourceRow("YouTube", youtubePeriodCount, periodTotal)
                         }
@@ -372,7 +372,7 @@ fun ActivityScreen(
                             item {
                                 Text(
                                     "No scrolling activity recorded today.",
-                                    color = Gray500,
+                                    color = AppSubtle,
                                     fontSize = 14.sp,
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
                                     textAlign = TextAlign.Center
@@ -430,18 +430,18 @@ fun SessionItem(session: Session) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.AccessTime, null, tint = Gray500, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.AccessTime, null, tint = AppSubtle, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         "${session.startTime} - ${session.endTime}",
-                        color = Color.White,
+                        color = AppInk,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
                 Text(
                     "${session.scrolls} scrolls",
-                    color = Gray400,
+                    color = AppMuted,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(start = 22.dp)
                 )

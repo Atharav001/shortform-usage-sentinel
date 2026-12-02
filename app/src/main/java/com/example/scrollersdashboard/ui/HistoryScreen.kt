@@ -154,10 +154,10 @@ fun HistoryScreen(
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
                         ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AppInk, modifier = Modifier.size(20.dp))
                         }
                         Spacer(modifier = Modifier.width(16.dp))
-                        Text("History", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
+                        Text("History", color = AppInk, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
             },
@@ -168,7 +168,7 @@ fun HistoryScreen(
                     tabs = listOf("Overview", "Achievements"),
                     selectedTab = if (selectedView == "overview") "Overview" else "Achievements",
                     onTabSelected = { selectedView = it.lowercase() },
-                    isDarkMode = true
+                    isDarkMode = isDarkMode
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -329,7 +329,7 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
         SectionTitle("Monthly Archives", Icons.Default.Folder)
         if (stats.monthlySummaries.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
-                Text("Your digital footprints will appear here.", color = Gray500, fontSize = 14.sp)
+                Text("Your digital footprints will appear here.", color = AppSubtle, fontSize = 14.sp)
             }
         }
         stats.monthlySummaries.forEach { summary ->
@@ -353,8 +353,8 @@ fun ModernInsightCard(modifier: Modifier, icon: ImageVector, color: Color, title
                 Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Text(title.uppercase(), color = Gray500, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
-            Text(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black)
+            Text(title.uppercase(), color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
+            Text(value, color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -369,7 +369,7 @@ fun ModernMonthlySummaryCard(summary: HistoryMonthlySummary) {
     ) {
         Column {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(summary.month.uppercase(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text(summary.month.uppercase(), color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                 Box(modifier = Modifier.clip(CircleShape).background(EmeraldPremium.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
                     Text("${summary.daysUnderGoal} goal days", color = EmeraldPremium, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 }
@@ -377,12 +377,12 @@ fun ModernMonthlySummaryCard(summary: HistoryMonthlySummary) {
             Spacer(modifier = Modifier.height(20.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
-                    Text("TOTAL SCROLLS", color = Gray500, fontSize = 9.sp, fontWeight = FontWeight.Black)
-                    Text(String.format(Locale.getDefault(), "%,d", summary.totalScrolls), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    Text("TOTAL SCROLLS", color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                    Text(String.format(Locale.getDefault(), "%,d", summary.totalScrolls), color = AppInk, fontSize = 18.sp, fontWeight = FontWeight.Black)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("SCREEN TIME", color = Gray500, fontSize = 9.sp, fontWeight = FontWeight.Black)
-                    Text(summary.totalScreenTime, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    Text("SCREEN TIME", color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black)
+                    Text(summary.totalScreenTime, color = AppInk, fontSize = 18.sp, fontWeight = FontWeight.Black)
                 }
             }
             Spacer(modifier = Modifier.height(20.dp))
@@ -443,10 +443,10 @@ fun WeeklyComparisonHeroCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("THIS WEEK", color = Gray500, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("THIS WEEK", color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                     Text(
                         String.format(Locale.getDefault(), "%,d", thisWeekScrolls),
-                        color = Color.White,
+                        color = AppInk,
                         fontSize = 48.sp,
                         fontWeight = FontWeight.Black
                     )
@@ -471,7 +471,7 @@ fun WeeklyComparisonHeroCard(
                 )
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("LAST WEEK", color = Gray500, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("LAST WEEK", color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                     Text(
                         String.format(Locale.getDefault(), "%,d", lastWeekScrolls),
                         color = Color.White.copy(alpha = 0.4f),
@@ -554,8 +554,8 @@ private fun WeeklyStatPill(
         Icon(icon, null, tint = CobaltPremium, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(10.dp))
         Column {
-            Text(label.uppercase(), color = Gray500, fontSize = 9.sp, fontWeight = FontWeight.Black)
-            Text(value, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black)
+            Text(label.uppercase(), color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black)
+            Text(value, color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -593,14 +593,14 @@ fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
                 Column {
                     Text(
                         "HALL OF FAME",
-                        color = Gray400,
+                        color = AppMuted,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 1.5.sp
                     )
                     Text(
                         "$unlockedCount of $totalCount Unlocked",
-                        color = Color.White,
+                        color = AppInk,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -662,13 +662,13 @@ fun PremiumAchievementCard(achievement: Achievement) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     achievement.title,
-                    color = if (achievement.unlocked) Color.White else Color.White.copy(alpha = 0.3f),
+                    color = if (achievement.unlocked) AppInk else AppInk.copy(alpha = 0.3f),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     achievement.description,
-                    color = Color.White.copy(alpha = if (achievement.unlocked) 0.7f else 0.35f),
+                    color = AppInk.copy(alpha = if (achievement.unlocked) 0.7f else 0.35f),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )

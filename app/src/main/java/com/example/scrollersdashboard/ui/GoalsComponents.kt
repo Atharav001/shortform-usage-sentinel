@@ -82,6 +82,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.scrollersdashboard.ui.theme.AppInk
+import com.example.scrollersdashboard.ui.theme.AppMuted
+import com.example.scrollersdashboard.ui.theme.AppSubtle
 import com.example.scrollersdashboard.ui.theme.AppGradients
 import com.example.scrollersdashboard.ui.theme.Gray400
 import com.example.scrollersdashboard.ui.theme.Gray500
@@ -181,7 +184,7 @@ fun GlassHabitTextField(
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth(),
                 textStyle = TextStyle(
-                    color = Color.White,
+                    color = AppInk,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 ),
@@ -252,7 +255,7 @@ fun GlassAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .background(EmeraldTealGradient),
         contentAlignment = Alignment.Center
     ) {
-        Icon(Icons.Default.Add, contentDescription = "Add", tint = Color.White, modifier = Modifier.size(24.dp))
+        Icon(Icons.Default.Add, contentDescription = "Add", tint = AppInk, modifier = Modifier.size(24.dp))
     }
 }
 
@@ -422,7 +425,7 @@ fun GlassGoalListItem(
                 Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = title,
-                    color = if (isCompleted) Color.White.copy(alpha = 0.45f) else Color.White,
+                    color = if (isCompleted) AppInk.copy(alpha = 0.45f) else AppInk,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     textDecoration = if (isCompleted) TextDecoration.LineThrough else null,
@@ -616,7 +619,7 @@ fun GoalsProgressCard(
 
                 Text(
                     "Today's progress",
-                    color = Gray400,
+                    color = AppMuted,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -633,7 +636,7 @@ fun GoalsProgressCard(
                     )
                 }
 
-                Text(countLabel, color = Gray400, fontSize = 14.sp, textAlign = TextAlign.Center)
+                Text(countLabel, color = AppMuted, fontSize = 14.sp, textAlign = TextAlign.Center)
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Box(

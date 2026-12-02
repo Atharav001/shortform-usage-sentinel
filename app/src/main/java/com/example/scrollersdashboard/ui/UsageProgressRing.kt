@@ -36,6 +36,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.scrollersdashboard.ui.theme.AppInk
+import com.example.scrollersdashboard.ui.theme.AppMuted
+import com.example.scrollersdashboard.ui.theme.AppSubtle
 import com.example.scrollersdashboard.ui.theme.AppGradients
 import kotlinx.coroutines.delay
 import kotlin.math.cos
@@ -172,14 +175,14 @@ fun UsageProgressRing(
                 glowColor = progressColors.first(),
                 modifier = Modifier,
                 style = androidx.compose.ui.text.TextStyle(
-                    color = Color.White,
+                    color = AppInk,
                     fontSize = 48.sp,
                     fontWeight = FontWeight.SemiBold
                 )
             )
             Text(
                 text = "/$dailyGoal",
-                color = Color.White.copy(alpha = 0.68f),
+                color = AppMuted,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium
             )
@@ -193,7 +196,7 @@ fun UsageProgressRing(
             text = {
                 Text(
                     "Scrolls: $scrollCount / $dailyGoal\nScreen time: $screenTime\n\nDetailed analytics coming soon.",
-                    color = Color.White.copy(alpha = 0.85f)
+                    color = AppInk
                 )
             },
             confirmButton = {

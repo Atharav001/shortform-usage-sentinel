@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.scrollersdashboard.ui.theme.AppInk
+import com.example.scrollersdashboard.ui.theme.AppMuted
+import com.example.scrollersdashboard.ui.theme.AppSubtle
 import com.example.scrollersdashboard.ui.theme.CobaltPremium
 import com.example.scrollersdashboard.ui.theme.GlassBorder
 import com.example.scrollersdashboard.ui.theme.Gray400
@@ -46,9 +49,9 @@ fun AnalyticsMetricStrip(total: Int, active: Int, peak: Int, unit: String) {
 @Composable
 private fun AnalyticsMetric(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(horizontal = 10.dp)) {
-        Text(label, color = Gray500, fontSize = 10.sp, maxLines = 1)
+        Text(label, color = AppSubtle, fontSize = 10.sp, maxLines = 1)
         Spacer(Modifier.height(5.dp))
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text(value, color = AppInk, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -62,13 +65,13 @@ fun AnalyticsSourceRow(platform: String, count: Int, total: Int) {
     ) {
         Box(Modifier.width(5.dp).height(22.dp).clip(RoundedCornerShape(2.dp)).background(color))
         Spacer(Modifier.width(10.dp))
-        Text(platform, color = Gray400, fontSize = 12.sp, modifier = Modifier.width(80.dp))
+        Text(platform, color = AppMuted, fontSize = 12.sp, modifier = Modifier.width(80.dp))
         Box(
             Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.07f))
         ) {
             Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color.copy(alpha = 0.85f)))
         }
         Spacer(Modifier.width(12.dp))
-        Text(count.toString(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+        Text(count.toString(), color = AppInk, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }

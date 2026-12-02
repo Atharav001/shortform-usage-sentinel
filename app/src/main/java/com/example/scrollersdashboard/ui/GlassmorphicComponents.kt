@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.scrollersdashboard.ui.theme.AppInk
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
@@ -199,7 +200,7 @@ fun AnimatedGlowNumberText(
     glowColor: Color,
     modifier: Modifier = Modifier,
     style: TextStyle = TextStyle(
-        color = Color.White,
+        color = AppInk,
         fontSize = 24.sp,
         fontWeight = FontWeight.Black
     )
@@ -243,7 +244,7 @@ fun AnimatedScrollCountDisplay(
             text = count.toString(),
             glowColor = glowColor,
             style = TextStyle(
-                color = Color.White,
+                color = AppInk,
                 fontSize = countFontSize,
                 fontWeight = FontWeight.Black
             )
@@ -270,7 +271,7 @@ fun AnimatedUsageTimeText(
         glowColor = glowColor,
         modifier = modifier,
         style = TextStyle(
-            color = Color.White,
+            color = AppInk,
             fontSize = fontSize,
             fontWeight = FontWeight.Black
         )
