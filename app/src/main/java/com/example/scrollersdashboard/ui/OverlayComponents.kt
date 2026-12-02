@@ -136,7 +136,7 @@ fun PremiumCounterCapsule(
     ) {
         Box(
             modifier = Modifier
-                .background(Color(0xFF0C0C12).copy(alpha = overlayAlpha.coerceIn(0.72f, 0.94f)))
+                .background(Color(0xFF102329).copy(alpha = overlayAlpha.coerceIn(0.72f, 0.94f)))
         )
 
         Canvas(modifier = Modifier.matchParentSize()) {
@@ -305,11 +305,7 @@ fun OverlayDashboardPopup(
                     .fillMaxWidth()
                     .height(52.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(CobaltPremium, IndigoPremium)
-                        )
-                    )
+                    .background(Brush.horizontalGradient(listOf(Color(0xFFA7DDCE), Color(0xFF82C8BA))))
                     .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(16.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
@@ -321,15 +317,15 @@ fun OverlayDashboardPopup(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "Deep Analysis",
-                        color = Color.White,
-                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF09151A),
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = Color(0xFF09151A),
                         modifier = Modifier.size(18.dp)
                     )
                 }

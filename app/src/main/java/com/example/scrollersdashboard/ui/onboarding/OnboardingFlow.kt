@@ -53,12 +53,13 @@ import androidx.compose.ui.unit.sp
 import com.example.scrollersdashboard.ui.BrainLottieLayer
 import com.example.scrollersdashboard.ui.BrainState
 import com.example.scrollersdashboard.ui.WarmScreenBackground
+import com.example.scrollersdashboard.ui.liquidGlassSurface
 import com.example.scrollersdashboard.ui.theme.AppGradients
 import com.example.scrollersdashboard.ui.theme.GlassBorder
 import com.example.scrollersdashboard.ui.theme.Gray400
 import com.example.scrollersdashboard.ui.theme.Gray500
-import com.example.scrollersdashboard.ui.theme.OrbAmber
-import com.example.scrollersdashboard.ui.theme.OrbCopper
+import com.example.scrollersdashboard.ui.theme.GlassAccent
+import com.example.scrollersdashboard.ui.theme.ObsidianBlack
 import kotlinx.coroutines.launch
 
 @Composable
@@ -118,7 +119,7 @@ fun OnboardingFlow(onComplete: () -> Unit) {
                                 pagerState.animateScrollToPage(pagerState.currentPage + 1)
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = OrbCopper),
+                        colors = ButtonDefaults.buttonColors(containerColor = GlassAccent, contentColor = ObsidianBlack),
                         shape = RoundedCornerShape(16.dp),
                         modifier = Modifier.height(52.dp)
                     ) {
@@ -157,7 +158,7 @@ private fun OnboardingPageIndicators(
                     .width(width.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(
-                        if (isActive) Color.White else Color.White.copy(alpha = 0.28f)
+                        if (isActive) GlassAccent else Color.White.copy(alpha = 0.28f)
                     )
             )
         }
@@ -181,9 +182,7 @@ private fun OnboardingPageShell(
         Box(
             modifier = Modifier
                 .size(240.dp)
-                .clip(RoundedCornerShape(32.dp))
-                .background(AppGradients.HeroCard)
-                .border(1.dp, GlassBorder, RoundedCornerShape(32.dp)),
+                .liquidGlassSurface(28.dp, emphasized = true),
             contentAlignment = Alignment.Center
         ) {
             BrainLottieLayer(
@@ -192,12 +191,12 @@ private fun OnboardingPageShell(
             )
         }
 
-        Spacer(modifier = Modifier.height(40.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
         Text(
             text = title,
             fontSize = 32.sp,
-            fontWeight = FontWeight.Black,
+            fontWeight = FontWeight.SemiBold,
             color = Color.White,
             textAlign = TextAlign.Center,
             lineHeight = 38.sp
@@ -223,7 +222,7 @@ fun WelcomeScreen() {
     OnboardingPageShell(
         brainState = BrainState.HEALTHY,
         title = "Meet Your Brain",
-        subtitle = "Build healthier scrolling habits with a companion that reacts to every reel and short."
+        subtitle = "Build healthier scrolling habits with a companion that reflects your Reels and Shorts activity."
     )
 }
 
@@ -232,7 +231,7 @@ fun ProblemScreen() {
     OnboardingPageShell(
         brainState = BrainState.MELTING,
         title = "Endless Scrolling",
-        subtitle = "Reels, Shorts, TikTok — hours disappear before you notice.",
+        subtitle = "Reels and Shorts can take more time than you notice.",
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -250,7 +249,7 @@ fun SolutionScreen() {
     OnboardingPageShell(
         brainState = BrainState.CONCERNED,
         title = "Awareness First",
-        subtitle = "Track every scroll in real time. See your brain change as usage climbs — then take back control."
+        subtitle = "See supported Reels and Shorts activity as it happens, then choose how you spend your time."
     )
 }
 
@@ -277,7 +276,7 @@ fun PermissionsScreen(onComplete: () -> Unit) {
     OnboardingPageShell(
         brainState = BrainState.HEALTHY,
         title = "Almost There",
-        subtitle = "Grant permissions so we can track scrolling and show your live counter.",
+        subtitle = "Enable accessibility to count supported Reels and Shorts. Usage and overlay access add optional details.",
         content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PermissionCard(
@@ -313,7 +312,7 @@ fun PermissionsScreen(onComplete: () -> Unit) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = OrbAmber),
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassAccent, contentColor = ObsidianBlack),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Text("Get Started", fontWeight = FontWeight.Black, fontSize = 16.sp)
@@ -327,9 +326,7 @@ fun PermissionsScreen(onComplete: () -> Unit) {
 private fun StatCard(value: String, label: String) {
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+            .liquidGlassSurface(16.dp)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -343,9 +340,7 @@ private fun FeatureRow(icon: ImageVector, title: String, subtitle: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, GlassBorder, RoundedCornerShape(14.dp))
+            .liquidGlassSurface(14.dp)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -353,10 +348,10 @@ private fun FeatureRow(icon: ImageVector, title: String, subtitle: String) {
             modifier = Modifier
                 .size(40.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Brush.linearGradient(listOf(OrbAmber, OrbCopper))),
+                .background(GlassAccent.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = GlassAccent, modifier = Modifier.size(20.dp))
         }
         Spacer(modifier = Modifier.width(14.dp))
         Column {
@@ -385,7 +380,7 @@ private fun PermissionCard(
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Default.Shield, null, tint = OrbAmber, modifier = Modifier.size(22.dp))
+            Icon(Icons.Default.Shield, null, tint = GlassAccent, modifier = Modifier.size(22.dp))
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
