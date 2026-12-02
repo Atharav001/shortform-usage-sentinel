@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -48,18 +49,19 @@ fun DashboardOverviewCard(
     totalScrolls: Int,
     totalTimeMillis: Long,
     yesterdayTimeMillis: Long,
-    sevenDayCounts: List<Int>
+    sevenDayCounts: List<Int>,
+    usageAvailable: Boolean
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(12.dp, emphasized = true)
+            .quietSurface(18.dp)
             .padding(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).clip(RoundedCornerShape(2.dp)).background(CobaltPremium))
             Spacer(Modifier.width(8.dp))
-            Text("TODAY / REELS + SHORTS", color = AppMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.5.sp)
+            Text("Reels + Shorts today", color = AppMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
         }
 
         Spacer(Modifier.height(16.dp))
@@ -69,8 +71,8 @@ fun DashboardOverviewCard(
                 Text("scrolls", color = AppMuted, fontSize = 13.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(formatMillisToTime(totalTimeMillis), color = AppInk, fontSize = 24.sp, fontWeight = FontWeight.Medium)
-                Text("app time", color = AppMuted, fontSize = 13.sp)
+                Text(if (usageAvailable) formatMillisToTime(totalTimeMillis) else "—", color = AppInk, fontSize = 24.sp, fontWeight = FontWeight.Medium)
+                Text(if (usageAvailable) "app time" else "usage access off", color = AppMuted, fontSize = 13.sp)
             }
         }
 
@@ -78,9 +80,9 @@ fun DashboardOverviewCard(
         HorizontalDivider(color = GlassBorder)
         Spacer(Modifier.height(14.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("LAST 7 DAYS", color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
+            Text("Past 7 days", color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             Text(
-                if (yesterdayTimeMillis > 0) "Yesterday  ${formatMillisToTime(yesterdayTimeMillis)}" else "Building your history",
+                if (!usageAvailable) "Building your history" else if (yesterdayTimeMillis > 0) "Yesterday  ${formatMillisToTime(yesterdayTimeMillis)}" else "Building your history",
                 color = AppMuted,
                 fontSize = 11.sp
             )
@@ -103,7 +105,7 @@ private fun WeeklySparkline(values: List<Int>, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         if (values.isEmpty()) return@Canvas
         val baseline = size.height - 2.dp.toPx()
-        drawLine(Color.White.copy(alpha = 0.08f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
+        drawLine(Color.Gray.copy(alpha = 0.15f), Offset(0f, baseline), Offset(size.width, baseline), 1.dp.toPx())
         val peak = values.maxOrNull()?.coerceAtLeast(1) ?: 1
         val step = if (values.size > 1) size.width / (values.size - 1) else 0f
         val path = Path()
@@ -125,35 +127,26 @@ fun DashboardPlatformRow(
     count: Int,
     goal: Int,
     timeMillis: Long,
+    usageAvailable: Boolean,
     modifier: Modifier = Modifier
 ) {
     val isInstagram = platform == "Instagram"
     val platformColor = if (isInstagram) InstagramGradient.first() else YouTubeGradient.first()
     val overGoal = goal > 0 && count >= goal
     val progress = if (goal > 0) (count.toFloat() / goal).coerceIn(0f, 1f) else 0f
-    Column(modifier = modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(16.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(7.dp)).background(platformColor.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    if (isInstagram) Icons.Default.PhotoCamera else Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = platformColor,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-            Spacer(Modifier.width(10.dp))
+            PlatformBrandIcon(platform, Modifier.size(40.dp))
+            Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(platform, color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                Text(formatMillisToTime(timeMillis), color = AppSubtle, fontSize = 11.sp)
+                Text(platform, color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("${if (isInstagram) "Reels" else "Shorts"} · ${if (usageAvailable) formatMillisToTime(timeMillis) else "time unavailable"}", color = AppSubtle, fontSize = 11.sp)
             }
             Text(count.toString(), color = if (overGoal) RosePremium else AppInk, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
-            Text(" / $goal", color = AppSubtle, fontSize = 12.sp)
+            Text(" / $goal", color = AppSubtle, fontSize = 11.sp)
         }
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.08f))) {
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))) {
             Box(
                 Modifier.fillMaxWidth(progress).fillMaxHeight()
                     .clip(RoundedCornerShape(2.dp))

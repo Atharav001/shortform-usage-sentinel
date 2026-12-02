@@ -54,6 +54,7 @@ import com.example.scrollersdashboard.ui.BrainLottieLayer
 import com.example.scrollersdashboard.ui.BrainState
 import com.example.scrollersdashboard.ui.WarmScreenBackground
 import com.example.scrollersdashboard.ui.liquidGlassSurface
+import com.example.scrollersdashboard.ui.quietSurface
 import com.example.scrollersdashboard.ui.theme.AppGradients
 import com.example.scrollersdashboard.ui.theme.GlassBorder
 import com.example.scrollersdashboard.ui.theme.Gray400
@@ -181,8 +182,7 @@ private fun OnboardingPageShell(
     ) {
         Box(
             modifier = Modifier
-                .size(240.dp)
-                .liquidGlassSurface(28.dp, emphasized = true),
+                .size(200.dp),
             contentAlignment = Alignment.Center
         ) {
             BrainLottieLayer(
@@ -326,7 +326,7 @@ fun PermissionsScreen(onComplete: () -> Unit) {
 private fun StatCard(value: String, label: String) {
     Column(
         modifier = Modifier
-            .liquidGlassSurface(16.dp)
+            .quietSurface(14.dp)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -340,7 +340,7 @@ private fun FeatureRow(icon: ImageVector, title: String, subtitle: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(14.dp)
+            .quietSurface(14.dp)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

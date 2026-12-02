@@ -132,11 +132,7 @@ fun GlassmorphicCard(
         label = "glassShadow"
     )
 
-    val targetScale = when {
-        isPressed -> 0.98f
-        isHovered -> 1.02f
-        else -> 1f
-    }
+    val targetScale = if (isPressed) 0.99f else 1f
     val animatedScale by animateFloatAsState(
         targetValue = targetScale * pulseScale.value,
         animationSpec = tween(
@@ -171,11 +167,7 @@ fun GlassmorphicCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .liquidGlassSurface(
-                    radius = cornerRadius.coerceAtMost(12.dp),
-                    emphasized = style == GlassStyle.Elevated,
-                    accent = glowColor ?: com.example.scrollersdashboard.ui.theme.GlassAccent
-                )
+                .quietSurface(cornerRadius.coerceAtMost(16.dp))
         ) {
         Box(
             modifier = Modifier

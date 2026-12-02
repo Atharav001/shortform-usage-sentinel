@@ -107,7 +107,7 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onDarkModeChange: (Bool
                         onClick = { saveAndGoBack(backCenter) },
                         modifier = Modifier
                             .size(44.dp)
-                            .liquidGlassSurface(22.dp)
+                            .quietSurface(12.dp)
                             .onGloballyPositioned {
                                 backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                             }
@@ -129,13 +129,13 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onDarkModeChange: (Bool
                     Column {
                         SectionTitle("Appearance", Icons.Default.Palette)
                         Row(
-                            modifier = Modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().quietSurface(16.dp).padding(16.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Column {
                                 Text("Theme", color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                Text(if (isDarkMode) "Dark glass" else "Light glass", color = AppMuted, fontSize = 12.sp)
+                                Text(if (isDarkMode) "Dark appearance" else "Light appearance", color = AppMuted, fontSize = 12.sp)
                             }
                             Switch(
                                 checked = isDarkMode,
@@ -256,7 +256,7 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onDarkModeChange: (Bool
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .liquidGlassSurface(20.dp)
+                                        .quietSurface(16.dp)
                                         .padding(16.dp)
                                 ) {
                                     Column {
@@ -309,10 +309,10 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onDarkModeChange: (Bool
                             icon = Icons.Default.GppGood
                         )
                         Text(
-                            text = if (isStrictMode) "STRICT MODE ACTIVE: Alerts trigger immediately at intervals." else "STANDARD MODE: Alerts trigger only after reaching daily limit.",
+                            text = if (isStrictMode) "Alerts start at each interval." else "Alerts begin after the daily limit.",
                             color = if (isStrictMode) TealPremium else Gray500,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Black,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(top = 8.dp, start = 8.dp)
                         )
 
@@ -375,29 +375,34 @@ fun SettingsScreen(db: AppDatabase, isDarkMode: Boolean, onDarkModeChange: (Bool
 }
 
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun TrackingControlCardReplica(title: String, isTracking: Boolean, onToggle: () -> Unit, gradient: Brush, icon: ImageVector) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(20.dp)
+            .quietSurface(16.dp)
             .clickable { onToggle() }
             .padding(16.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(gradient), 
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, null, tint = AppInk, modifier = Modifier.size(20.dp))
+                if (title.startsWith("Instagram") || title.startsWith("YouTube")) {
+                    PlatformBrandIcon(if (title.startsWith("Instagram")) "Instagram" else "YouTube", Modifier.size(40.dp))
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                    }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(title, color = AppInk, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(if (isTracking) "ACTIVE" else "DISABLED", color = if (isTracking) EmeraldPremium else Gray500, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                    Text(title, color = AppInk, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(if (isTracking) "On" else "Off", color = AppMuted, fontSize = 12.sp)
                 }
             }
             
@@ -412,8 +417,7 @@ fun TrackingControlCardReplica(title: String, isTracking: Boolean, onToggle: () 
                     .width(52.dp)
                     .height(28.dp)
                     .clip(CircleShape)
-                    .background(if (isTracking) EmeraldPremium.copy(alpha = 0.12f) else ObsidianBlack)
-                    .border(1.dp, GlassBorder, CircleShape)
+                    .background(if (isTracking) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
                     .padding(4.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
@@ -423,7 +427,7 @@ fun TrackingControlCardReplica(title: String, isTracking: Boolean, onToggle: () 
                         .aspectRatio(1f)
                         .offset(x = (24 * thumbPosition).dp)
                         .clip(CircleShape)
-                        .background(if (isTracking) EmeraldPremium else Gray500)
+                        .background(if (isTracking) MaterialTheme.colorScheme.primary else AppMuted)
                 )
             }
         }

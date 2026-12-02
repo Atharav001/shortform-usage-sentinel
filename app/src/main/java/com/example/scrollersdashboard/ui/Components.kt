@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -46,32 +47,15 @@ import com.example.scrollersdashboard.ui.theme.*
 import kotlin.random.Random
 
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun SectionTitle(title: String, icon: ImageVector) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(top = 24.dp, bottom = 12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = CobaltPremium,
-                modifier = Modifier.size(17.dp)
-            )
-        }
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = title,
-            color = AppInk,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.sp
-        )
-    }
+    Text(
+        text = title,
+        color = AppInk,
+        fontSize = 17.sp,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 18.dp, bottom = 10.dp)
+    )
 }
 
 @Composable
@@ -88,85 +72,36 @@ fun AlertLimitCardReplica(
     footer: String,
     onDone: () -> Unit
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .liquidGlassSurface(24.dp)
-            .padding(20.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth().quietSurface(14.dp).padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(gradient),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(icon, null, tint = AppInk, modifier = Modifier.size(24.dp))
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Column {
-                    Text(title, color = AppInk, fontWeight = FontWeight.Black, fontSize = 18.sp)
-                    Text(subtitle, color = AppMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                }
-            }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f))
-                    .border(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(instruction.uppercase(), color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
-                    BasicTextField(
-                        value = value,
-                        onValueChange = { input ->
-                            if (input.length <= 5 && input.all { it.isDigit() }) onValueChange(input)
-                        },
-                        textStyle = TextStyle(
-                            color = AppInk,
-                            fontWeight = FontWeight.Black,
-                            fontSize = 24.sp,
-                            fontFamily = FontFamily.SansSerif
-                        ),
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number,
-                            imeAction = ImeAction.Done
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = { onDone() }
-                        ),
-                        cursorBrush = Brush.verticalGradient(listOf(AppInk, AppInk))
-                    )
-                }
-                Text(unit.uppercase(), color = AppMuted, fontSize = 12.sp, fontWeight = FontWeight.Black)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(footer, color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                Icon(
-                    imageVector = Icons.Default.CheckCircle,
-                    contentDescription = null,
-                    tint = EmeraldPremium.copy(alpha = 0.6f),
-                    modifier = Modifier.size(16.dp).clickable { onDone() }
-                )
-            }
+        PlatformBrandIcon(if (title.startsWith("Instagram")) "Instagram" else "YouTube", Modifier.size(36.dp))
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, color = AppInk, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+            Text(instruction, color = AppMuted, fontSize = 11.sp)
         }
+        BasicTextField(
+            value = value,
+            onValueChange = { input ->
+                if (input.length <= 5 && input.all { it.isDigit() }) onValueChange(input)
+            },
+            textStyle = TextStyle(
+                color = AppInk,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                fontFamily = FontFamily.SansSerif,
+                textAlign = TextAlign.End
+            ),
+            modifier = Modifier.width(58.dp),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            cursorBrush = Brush.verticalGradient(listOf(AppInk, AppInk))
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(unit, color = AppMuted, fontSize = 11.sp)
     }
 }
 
@@ -325,20 +260,7 @@ fun Modifier.liquidGlassCard(
     Modifier.liquidGlassSurface(cornerRadius)
 )
 
-fun Modifier.marbleBackground(): Modifier = composed {
-    val dark = androidx.compose.material3.MaterialTheme.colorScheme.background.luminance() < 0.5f
-    this.drawBehind {
-        drawRect(Brush.verticalGradient(if (dark) listOf(WarmBaseTop, WarmBaseMid, ObsidianBlack)
-            else listOf(Color(0xFFE9F2F7), Color(0xFFF5F8FA), Color(0xFFEBF1F5))))
-        drawRect(
-            Brush.radialGradient(
-                colors = listOf((if (dark) GlassAccent else Color(0xFF8BB9D8)).copy(alpha = if (dark) 0.07f else 0.23f), Color.Transparent),
-                center = Offset(size.width * 0.82f, size.height * 0.02f),
-                radius = size.width.coerceAtLeast(1f) * 1.25f
-            )
-        )
-    }
-}
+fun Modifier.marbleBackground(): Modifier = this.liquidBackdrop()
 
 fun Modifier.liquidGlassButton(
     isDarkMode: Boolean,
@@ -564,6 +486,7 @@ fun BentoLegendItem(color: Color, label: String, count: Int, textColor: Color, s
 }
 
 @Composable
+@Suppress("UNUSED_PARAMETER")
 fun NeumorphicTabSwitcher(
     tabs: List<String>,
     selectedTab: String,
@@ -573,7 +496,7 @@ fun NeumorphicTabSwitcher(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(10.dp)
+            .quietSurface(14.dp)
             .padding(4.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
@@ -583,11 +506,10 @@ fun NeumorphicTabSwitcher(
                 modifier = Modifier
                     .weight(1f)
                     .height(38.dp)
-                    .clip(RoundedCornerShape(7.dp))
+                    .clip(RoundedCornerShape(10.dp))
                     .then(
                         if (isSelected) Modifier
-                            .background(GlassAccent.copy(alpha = 0.12f))
-                            .border(1.dp, GlassAccent.copy(alpha = 0.17f), RoundedCornerShape(7.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                         else Modifier
                     )
                     .clickable { onTabSelected(tab) },

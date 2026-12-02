@@ -91,6 +91,7 @@ class MainActivity : FragmentActivity() {
     companion object {
         private const val PREFS_NAME = "scrollers_prefs"
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
+        private const val KEY_OPTIONAL_PROMPT_DISMISSED = "optional_prompt_dismissed"
         private const val KEY_DARK_MODE = "dark_mode"
         const val EXTRA_OPEN_SCREEN = "open_screen"
         const val SCREEN_ACTIVITY = "activity"
@@ -180,14 +181,20 @@ class MainActivity : FragmentActivity() {
                 val isServiceEnabled = remember(refreshKey) { isAccessibilityServiceEnabled(context, ScrollerAccessibilityService::class.java) }
                 val isOverlayEnabled = remember(refreshKey) { isOverlayPermissionEnabled(context) }
 
-                var hasDismissedPrompt by remember { mutableStateOf(false) }
+                var hasDismissedPrompt by remember {
+                    mutableStateOf(prefs.getBoolean(KEY_OPTIONAL_PROMPT_DISMISSED, false))
+                }
+                fun dismissOptionalPrompt() {
+                    hasDismissedPrompt = true
+                    prefs.edit().putBoolean(KEY_OPTIONAL_PROMPT_DISMISSED, true).apply()
+                }
 
                 val anyDisabled = !isUsageAccessEnabled || !isServiceEnabled || !isOverlayEnabled
                 val vitalMissing = !isServiceEnabled
 
                 if (vitalMissing || (anyDisabled && !hasDismissedPrompt)) {
                     Dialog(
-                        onDismissRequest = { if (!vitalMissing) hasDismissedPrompt = true },
+                        onDismissRequest = { if (!vitalMissing) dismissOptionalPrompt() },
                         properties = DialogProperties(
                             usePlatformDefaultWidth = false,
                             dismissOnBackPress = !vitalMissing,
@@ -197,30 +204,29 @@ class MainActivity : FragmentActivity() {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth(0.92f)
-                                .liquidGlassSurface(28.dp, emphasized = true)
-                                .padding(28.dp)
+                                .quietSurface(18.dp)
+                                .padding(24.dp)
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Box(
                                     modifier = Modifier
-                                        .size(64.dp)
+                                        .size(48.dp)
                                         .clip(CircleShape)
-                                        .background(CobaltPremium.copy(alpha = 0.12f))
-                                        .border(1.dp, CobaltPremium.copy(alpha = 0.2f), CircleShape),
+                                        .background(CobaltPremium.copy(alpha = 0.12f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         Icons.Default.Security, 
                                         null, 
                                         tint = CobaltPremium, 
-                                        modifier = Modifier.size(30.dp)
+                                        modifier = Modifier.size(24.dp)
                                     )
                                 }
                                 
-                                Spacer(modifier = Modifier.height(24.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
                                 
                                 Text(
-                                    "Permissions Required", 
+                                    if (vitalMissing) "Accessibility needed" else "Optional access",
                                     color = AppInk,
                                     fontSize = 22.sp, 
                                     fontWeight = FontWeight.SemiBold,
@@ -243,23 +249,20 @@ class MainActivity : FragmentActivity() {
                                     lineHeight = 22.sp
                                 )
                                 
-                                Spacer(modifier = Modifier.height(28.dp))
+                                Spacer(modifier = Modifier.height(20.dp))
                                 
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(24.dp))
-                                        .background(ObsidianBlack)
-                                        .border(1.dp, GlassBorder.copy(alpha = 0.04f), RoundedCornerShape(24.dp))
-                                        .padding(16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                                        .padding(horizontal = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(14.dp)
                                 ) {
                                     PermissionItemRow("Usage access", isUsageAccessEnabled)
                                     PermissionItemRow("Accessibility access", isServiceEnabled)
                                     PermissionItemRow("Floating counter", isOverlayEnabled)
                                 }
                                 
-                                Spacer(modifier = Modifier.height(32.dp))
+                                Spacer(modifier = Modifier.height(24.dp))
                                 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -271,13 +274,12 @@ class MainActivity : FragmentActivity() {
                                             modifier = Modifier
                                                 .weight(1f)
                                                 .height(54.dp)
-                                                .clip(RoundedCornerShape(18.dp))
-                                                .background(Color.White.copy(alpha = 0.05f))
-                                                .border(1.dp, GlassBorder, RoundedCornerShape(18.dp))
-                                                .clickable { hasDismissedPrompt = true },
+                                                .clip(RoundedCornerShape(12.dp))
+                                                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                                                .clickable { dismissOptionalPrompt() },
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            Text("Later", color = Gray300, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                            Text("Later", color = AppInk, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                                         }
                                     }
                                     
@@ -298,7 +300,7 @@ class MainActivity : FragmentActivity() {
                                         }, 
                                         isDarkMode = isDarkMode,
                                         modifier = Modifier.weight(if (vitalMissing) 1f else 1.8f).height(54.dp),
-                                        cornerRadius = 18.dp
+                                        cornerRadius = 12.dp
                                     ) { 
                                         val btnText = when {
                                             !isServiceEnabled -> "Enable Accessibility"
@@ -327,6 +329,7 @@ class MainActivity : FragmentActivity() {
                     DashboardScreen(
                         db = db,
                         refreshKey = refreshKey,
+                        usageAvailable = isUsageAccessEnabled,
                         onNavigateToActivity = { _ ->
                             authenticateBiometric(this@MainActivity) {
                                 currentScreen = "activity"
@@ -385,6 +388,7 @@ class MainActivity : FragmentActivity() {
                                     "history" -> HistoryScreen(
                                         db = db,
                                         isDarkMode = isDarkMode,
+                                        usageAvailable = isUsageAccessEnabled,
                                         onBack = { _ -> navigateBack() }
                                     )
                                 }
@@ -466,12 +470,12 @@ fun PermissionItemRow(label: String, isEnabled: Boolean) {
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Text(label, color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
-fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Offset) -> Unit, onNavigateToSettings: (Offset) -> Unit, onNavigateToGoals: (Offset) -> Unit, onNavigateToHistory: (Offset) -> Unit) {
+fun DashboardScreen(db: AppDatabase, refreshKey: Int, usageAvailable: Boolean, onNavigateToActivity: (Offset) -> Unit, onNavigateToSettings: (Offset) -> Unit, onNavigateToGoals: (Offset) -> Unit, onNavigateToHistory: (Offset) -> Unit) {
     val scope = rememberCoroutineScope()
     var isRefreshing by remember { mutableStateOf(false) }
     val pullRefreshState = rememberPullToRefreshState()
@@ -614,7 +618,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(SimpleDateFormat("EEEE, MMMM d", Locale.getDefault()).format(Date()), color = AppMuted, fontSize = 12.sp)
                     }
-                    IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(40.dp).liquidGlassSurface(10.dp)) {
+                    IconButton(onClick = { onNavigateToSettings(Offset.Zero) }, modifier = Modifier.size(40.dp).quietSurface(12.dp)) {
                         Icon(Icons.Default.Settings, "Settings", tint = AppInk, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -634,7 +638,8 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                     totalScrolls = totalScrolls,
                     totalTimeMillis = todayTime,
                     yesterdayTimeMillis = yesterdayTime,
-                    sevenDayCounts = sevenDayCounts
+                    sevenDayCounts = sevenDayCounts,
+                    usageAvailable = usageAvailable
                 )
             }
 
@@ -642,18 +647,27 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                 val combinedTimeHours = (instagramTime + youtubeTime).toFloat() / (1000 * 60 * 60)
                 val avgPerHour = if (combinedTimeHours > 0) (totalScrolls / combinedTimeHours).toInt() else 0
 
-                SectionTitle("Platforms", Icons.Default.GridView)
+                SectionTitle("Tracked apps", Icons.Default.GridView)
 
-                DashboardPlatformRow("Instagram", instagramCount, igLimit, instagramTime)
-                Spacer(modifier = Modifier.height(8.dp))
-                DashboardPlatformRow("YouTube", youtubeCount, ytLimit, youtubeTime)
+                Column(modifier = Modifier.fillMaxWidth().quietSurface(16.dp)) {
+                    DashboardPlatformRow("Instagram", instagramCount, igLimit, instagramTime, usageAvailable)
+                    HorizontalDivider(
+                        modifier = Modifier.padding(start = 68.dp, end = 16.dp),
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
+                    )
+                    DashboardPlatformRow("YouTube", youtubeCount, ytLimit, youtubeTime, usageAvailable)
+                }
 
-                SectionTitle("At a glance", Icons.Default.Insights)
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionTitle("Trends", Icons.Default.Insights)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     QuickStatCard(
-                        title = "Scroll velocity",
-                        value = "$avgPerHour/h",
-                        subtitle = "Today’s average",
+                        title = "Scrolls / app hr",
+                        value = if (usageAvailable && combinedTimeHours > 0f) "$avgPerHour/h" else "—",
+                        subtitle = when {
+                            !usageAvailable -> "Usage access off"
+                            combinedTimeHours <= 0f -> "Waiting for app time"
+                            else -> "Today’s average"
+                        },
                         modifier = Modifier.weight(1f),
                         animateValue = true
                     )
@@ -686,7 +700,7 @@ fun DashboardScreen(db: AppDatabase, refreshKey: Int, onNavigateToActivity: (Off
                                 it.size.height / 2f
                             )
                         }
-                        .liquidGlassSurface(10.dp, emphasized = true)
+                        .quietSurface(14.dp)
                         .clickable(
                             interactionSource = analysisPressed,
                             indication = null,
@@ -744,18 +758,18 @@ fun QuickStatCard(
         modifier = modifier,
         depth = GlassDepthLevel.Back,
         style = GlassStyle.Plain,
-        cornerRadius = 10.dp,
-        padding = PaddingValues(14.dp)
+        cornerRadius = 14.dp,
+        padding = PaddingValues(16.dp)
     ) {
         Column {
-            Text(title, color = AppMuted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Text(title, color = AppMuted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
             Spacer(modifier = Modifier.height(8.dp))
             if (animateValue) {
                 Text(value, color = AppInk, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             } else {
                 Text(value, color = AppInk, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
             }
-            Text(subtitle, color = AppSubtle, fontSize = 10.sp)
+            Text(subtitle, color = AppSubtle, fontSize = 11.sp)
         }
     }
 }
@@ -768,7 +782,7 @@ fun BottomNavigationBar(onStats: (Offset) -> Unit, onGoals: (Offset) -> Unit, on
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .height(62.dp)
-            .liquidGlassSurface(10.dp, emphasized = true)
+            .quietSurface(16.dp)
     ) {
         Box(
             modifier = Modifier
@@ -779,7 +793,7 @@ fun BottomNavigationBar(onStats: (Offset) -> Unit, onGoals: (Offset) -> Unit, on
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround, verticalAlignment = Alignment.CenterVertically) {
             BottomNavItem("Home", Icons.Default.Home, true) {}
             var activityCenter by remember { mutableStateOf(Offset.Zero) }
-            BottomNavItem("Activity", Icons.Default.BarChart, false, modifier = Modifier.onGloballyPositioned { activityCenter = it.positionInWindow() + Offset(it.size.width.toFloat() / 2f, it.size.height.toFloat() / 2f) }) { onStats(activityCenter) }
+            BottomNavItem("Analytics", Icons.Default.BarChart, false, modifier = Modifier.onGloballyPositioned { activityCenter = it.positionInWindow() + Offset(it.size.width.toFloat() / 2f, it.size.height.toFloat() / 2f) }) { onStats(activityCenter) }
             var goalsCenter by remember { mutableStateOf(Offset.Zero) }
             BottomNavItem("Goals", Icons.Default.EmojiEvents, false, modifier = Modifier.onGloballyPositioned { goalsCenter = it.positionInWindow() + Offset(it.size.width.toFloat() / 2f, it.size.height.toFloat() / 2f) }) { onGoals(goalsCenter) }
             var historyCenter by remember { mutableStateOf(Offset.Zero) }
@@ -861,7 +875,7 @@ fun GoalsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Unit) 
                     navigationIcon = {
                         var backCenter by remember { mutableStateOf(Offset.Zero) }
                         IconButton(onClick = { onBack(backCenter) }, modifier = Modifier.onGloballyPositioned { backCenter = it.positionInWindow() + Offset(it.size.width.toFloat() / 2f, it.size.height.toFloat() / 2f) }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = Color.White)
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = AppInk)
                         }
                     },
                     colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Transparent)
@@ -896,10 +910,21 @@ fun GoalsScreen(db: AppDatabase, isDarkMode: Boolean, onBack: (Offset) -> Unit) 
                             AppGradients.TasksAccent
                         }
 
-                        GoalsProgressCard(
-                            progress = currentProgress,
-                            countLabel = countText
-                        )
+                        val hasGoals = if (view == "habits") habitTasks.isNotEmpty() else todoTasks.isNotEmpty()
+                        if (hasGoals) {
+                            GoalsProgressCard(progress = currentProgress, countLabel = countText)
+                        } else {
+                            Column(modifier = Modifier.fillMaxWidth().quietSurface(16.dp).padding(24.dp)) {
+                                Text(
+                                    if (view == "habits") "No habits yet" else "No tasks yet",
+                                    color = AppInk,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text("Add one below to start tracking your progress.", color = AppMuted, fontSize = 13.sp)
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(24.dp))
 

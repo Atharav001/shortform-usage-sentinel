@@ -143,7 +143,7 @@ fun GlassHabitTextField(
         label = "inputScale"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isFocused) GoalsAccent else Color.White.copy(alpha = 0.10f),
+        targetValue = if (isFocused) GoalsAccent else Color.Transparent,
         animationSpec = tween(200),
         label = "inputBorder"
     )
@@ -159,7 +159,7 @@ fun GlassHabitTextField(
         Box(
             modifier = Modifier
                 .matchParentSize()
-                .liquidGlassSurface(16.dp)
+                .quietSurface(14.dp)
                 .border(1.dp, borderColor, RoundedCornerShape(16.dp))
                 .drawBehind {
                     if (isFocused) {
@@ -198,7 +198,7 @@ fun GlassHabitTextField(
                         if (value.isEmpty()) {
                             Text(
                                 text = placeholder,
-                                color = Color.White.copy(alpha = 0.4f),
+                                color = AppMuted,
                                 fontSize = 16.sp
                             )
                         }
@@ -366,7 +366,7 @@ fun GlassGoalListItem(
         label = "liftScale"
     )
     val shadowElevation by animateFloatAsState(
-        targetValue = if (isLifted) 16f else 4f,
+        targetValue = if (isLifted) 8f else 0f,
         animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMedium),
         label = "itemShadow"
     )
@@ -414,7 +414,7 @@ fun GlassGoalListItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(64.dp)
-                .liquidGlassSurface(16.dp)
+                .quietSurface(14.dp)
                 .background(bgColor)
                 .clickable { onToggle() }
                 .padding(horizontal = 16.dp),
@@ -594,7 +594,7 @@ fun GoalsProgressCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .liquidGlassSurface(20.dp, emphasized = true)
+                .quietSurface(18.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -631,7 +631,7 @@ fun GoalsProgressCard(
                         style = TextStyle(
                             fontSize = 56.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White
+                            color = AppInk
                         )
                     )
                 }

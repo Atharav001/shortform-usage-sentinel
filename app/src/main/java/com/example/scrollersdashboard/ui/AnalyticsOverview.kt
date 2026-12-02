@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +35,7 @@ import com.example.scrollersdashboard.ui.theme.YouTubeGradient
 @Composable
 fun AnalyticsMetricStrip(total: Int, active: Int, peak: Int, unit: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth().quietSurface(16.dp).padding(vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -63,11 +64,11 @@ fun AnalyticsSourceRow(platform: String, count: Int, total: Int) {
         modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.width(5.dp).height(22.dp).clip(RoundedCornerShape(2.dp)).background(color))
+        PlatformBrandIcon(platform, Modifier.width(28.dp).height(28.dp))
         Spacer(Modifier.width(10.dp))
-        Text(platform, color = AppMuted, fontSize = 12.sp, modifier = Modifier.width(80.dp))
+        Text(platform, color = AppInk, fontSize = 12.sp, modifier = Modifier.width(72.dp))
         Box(
-            Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.07f))
+            Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
         ) {
             Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(color.copy(alpha = 0.85f)))
         }

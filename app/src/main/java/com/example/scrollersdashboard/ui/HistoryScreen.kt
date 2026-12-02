@@ -71,6 +71,7 @@ data class Achievement(
 fun HistoryScreen(
     db: AppDatabase,
     isDarkMode: Boolean,
+    usageAvailable: Boolean,
     onBack: (Offset) -> Unit
 ) {
     var selectedView by remember { mutableStateOf("overview") }
@@ -149,7 +150,7 @@ fun HistoryScreen(
                             onClick = { onBack(backCenter) },
                             modifier = Modifier
                                 .size(44.dp)
-                                .liquidGlassSurface(22.dp)
+                                .quietSurface(12.dp)
                                 .onGloballyPositioned {
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
@@ -182,7 +183,7 @@ fun HistoryScreen(
                     label = "HistoryViewTransition"
                 ) { view ->
                     if (view == "overview") {
-                        HistoryOverviewView(allRecords, allEvents, igLimit, ytLimit)
+                        HistoryOverviewView(allRecords, allEvents, igLimit, ytLimit, usageAvailable)
                     } else {
                         AchievementsView(achievements)
                     }
@@ -193,11 +194,11 @@ fun HistoryScreen(
 }
 
 @Composable
-fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEvent>, igLimit: Int, ytLimit: Int) {
+fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEvent>, igLimit: Int, ytLimit: Int, usageAvailable: Boolean) {
     val scrollState = rememberScrollState()
     val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
 
-    val stats = remember(allRecords, allEvents, igLimit, ytLimit) {
+    val stats = remember(allRecords, allEvents, igLimit, ytLimit, usageAvailable) {
         val today = Calendar.getInstance()
         val calendar = Calendar.getInstance()
         
@@ -281,7 +282,7 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
             HistoryMonthlySummary(
                 month = month,
                 totalScrolls = totalScrolls,
-                totalScreenTime = formatMillisToTime(totalMillis),
+                totalScreenTime = if (usageAvailable) formatMillisToTime(totalMillis) else "—",
                 daysUnderGoal = daysUnder,
                 totalDays = totalDaysInMonth,
                 avgScrollsPerDay = if (recordsByDate.isNotEmpty()) totalScrolls / recordsByDate.size else 0,
@@ -296,12 +297,13 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
             val thisWeekScrolls = thisWeekScrolls
             val lastWeekScrolls = lastWeekScrolls
             val scrollTrend = scrollTrend
-            val thisWeekTime = formatMillisToTime(thisWeekTimeMillis)
+            val thisWeekTime = if (usageAvailable) formatMillisToTime(thisWeekTimeMillis) else "—"
             val timeTrend = timeTrend
             val daysUnderGoal = thisWeekDaysUnderGoalCount
             val peakHours = peakHoursStr
-            val timeDifferenceStr = formatMillisToTime(Math.abs(timeDifferenceMillis))
+            val timeDifferenceStr = if (usageAvailable && lastWeekTimeMillis > 0L) formatMillisToTime(Math.abs(timeDifferenceMillis)) else "—"
             val isTimeSaved = timeDifferenceMillis >= 0
+            val hasTimeComparison = usageAvailable && lastWeekTimeMillis > 0L
             val monthlySummaries = monthlyData
         }
     }
@@ -312,6 +314,7 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
             thisWeekScrolls = stats.thisWeekScrolls,
             lastWeekScrolls = stats.lastWeekScrolls,
             scrollTrend = stats.scrollTrend,
+            hasComparison = stats.lastWeekScrolls > 0,
             screenTime = stats.thisWeekTime,
             goalDays = stats.daysUnderGoal
         )
@@ -321,7 +324,13 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
         SectionTitle("Deep Insights", Icons.Default.AutoGraph)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ModernInsightCard(modifier = Modifier.weight(1f), icon = Icons.Default.AccessTime, color = CobaltPremium, title = "Peak Usage", value = stats.peakHours)
-            ModernInsightCard(modifier = Modifier.weight(1f), icon = if (stats.isTimeSaved) Icons.Default.Timer else Icons.Default.TimerOff, color = if (stats.isTimeSaved) EmeraldPremium else RosePremium, title = if (stats.isTimeSaved) "Time Saved" else "Time Added", value = stats.timeDifferenceStr)
+            ModernInsightCard(
+                modifier = Modifier.weight(1f),
+                icon = if (stats.isTimeSaved) Icons.Default.Timer else Icons.Default.TimerOff,
+                color = if (stats.hasTimeComparison && !stats.isTimeSaved) RosePremium else EmeraldPremium,
+                title = if (!stats.hasTimeComparison) "App time change" else if (stats.isTimeSaved) "Time saved" else "Time added",
+                value = stats.timeDifferenceStr
+            )
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -345,7 +354,7 @@ fun HistoryOverviewView(allRecords: List<ScrollRecord>, allEvents: List<ScrollEv
 fun ModernInsightCard(modifier: Modifier, icon: ImageVector, color: Color, title: String, value: String) {
     Box(
         modifier = modifier
-            .liquidGlassSurface(24.dp)
+            .quietSurface(16.dp)
             .padding(16.dp)
     ) {
         Column {
@@ -353,8 +362,8 @@ fun ModernInsightCard(modifier: Modifier, icon: ImageVector, color: Color, title
                 Icon(icon, null, tint = color, modifier = Modifier.size(18.dp))
             }
             Spacer(modifier = Modifier.height(12.dp))
-            Text(title.uppercase(), color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 0.5.sp)
-            Text(value, color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Black)
+            Text(title, color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+            Text(value, color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -364,12 +373,12 @@ fun ModernMonthlySummaryCard(summary: HistoryMonthlySummary) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(24.dp)
+            .quietSurface(16.dp)
             .padding(20.dp)
     ) {
         Column {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(summary.month.uppercase(), color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                Text(summary.month, color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 Box(modifier = Modifier.clip(CircleShape).background(EmeraldPremium.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 4.dp)) {
                     Text("${summary.daysUnderGoal} goal days", color = EmeraldPremium, fontSize = 10.sp, fontWeight = FontWeight.Black)
                 }
@@ -377,12 +386,12 @@ fun ModernMonthlySummaryCard(summary: HistoryMonthlySummary) {
             Spacer(modifier = Modifier.height(20.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
-                    Text("TOTAL SCROLLS", color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black)
-                    Text(String.format(Locale.getDefault(), "%,d", summary.totalScrolls), color = AppInk, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    Text("Total scrolls", color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text(String.format(Locale.getDefault(), "%,d", summary.totalScrolls), color = AppInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    Text("SCREEN TIME", color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black)
-                    Text(summary.totalScreenTime, color = AppInk, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    Text("Screen time", color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+                    Text(summary.totalScreenTime, color = AppInk, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             Spacer(modifier = Modifier.height(20.dp))
@@ -419,13 +428,16 @@ fun WeeklyComparisonHeroCard(
     thisWeekScrolls: Int,
     lastWeekScrolls: Int,
     scrollTrend: Int,
+    hasComparison: Boolean,
     screenTime: String,
     goalDays: Int
 ) {
     val isImprovement = scrollTrend <= 0
-    val trendColor = if (isImprovement) Color(0xFF34D399) else RosePremium
+    val trendColor = if (!hasComparison) AppMuted else if (isImprovement) Color(0xFF34D399) else RosePremium
     val trendIcon = if (isImprovement) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingUp
-    val trendText = if (isImprovement) {
+    val trendText = if (!hasComparison) {
+        "No comparison yet"
+    } else if (isImprovement) {
         "${kotlin.math.abs(scrollTrend)}% scroll reduction"
     } else {
         "${kotlin.math.abs(scrollTrend)}% scroll increase"
@@ -434,7 +446,7 @@ fun WeeklyComparisonHeroCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(24.dp, emphasized = true)
+            .quietSurface(18.dp)
     ) {
         Column(modifier = Modifier.padding(24.dp)) {
             Row(
@@ -474,7 +486,7 @@ fun WeeklyComparisonHeroCard(
                     Text("LAST WEEK", color = AppSubtle, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                     Text(
                         String.format(Locale.getDefault(), "%,d", lastWeekScrolls),
-                        color = Color.White.copy(alpha = 0.4f),
+                        color = AppMuted,
                         fontSize = 48.sp,
                         fontWeight = FontWeight.Black
                     )
@@ -486,23 +498,8 @@ fun WeeklyComparisonHeroCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(trendColor.copy(alpha = 0.25f), trendColor.copy(alpha = 0.12f))
-                        )
-                    )
-                    .then(
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                            Modifier.drawBehind {
-                                drawCircle(
-                                    color = trendColor.copy(alpha = 0.2f),
-                                    radius = 40.dp.toPx(),
-                                    center = Offset(size.width / 2f, size.height / 2f)
-                                )
-                            }
-                        } else Modifier
-                    )
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(trendColor.copy(alpha = 0.12f))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
@@ -510,7 +507,7 @@ fun WeeklyComparisonHeroCard(
                 Icon(trendIcon, null, tint = trendColor, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(trendText, color = trendColor, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                if (!isImprovement) {
+                if (hasComparison && !isImprovement) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(Icons.Default.Warning, null, tint = trendColor, modifier = Modifier.size(16.dp))
                 }
@@ -546,15 +543,14 @@ private fun WeeklyStatPill(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = CobaltPremium, modifier = Modifier.size(18.dp))
         Spacer(modifier = Modifier.width(10.dp))
         Column {
-            Text(label.uppercase(), color = AppSubtle, fontSize = 9.sp, fontWeight = FontWeight.Black)
+            Text(label, color = AppSubtle, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             Text(value, color = AppInk, fontSize = 15.sp, fontWeight = FontWeight.Black)
         }
     }
@@ -563,18 +559,7 @@ private fun WeeklyStatPill(
 @Composable
 fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
     val goldStart = Color(0xFFD7BE8F)
-    val infiniteTransition = rememberInfiniteTransition(label = "trophySpin")
-    val rotation by infiniteTransition.animateFloat(
-        initialValue = -8f,
-        targetValue = 8f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "trophyRotation"
-    )
-
-    Box(modifier = Modifier.fillMaxWidth().liquidGlassSurface(20.dp, emphasized = true, accent = goldStart)) {
+    Box(modifier = Modifier.fillMaxWidth().quietSurface(16.dp)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -585,18 +570,15 @@ fun HallOfFameHeader(unlockedCount: Int, totalCount: Int) {
                     Icons.Default.EmojiEvents,
                     contentDescription = null,
                     tint = goldStart,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .graphicsLayer { rotationZ = rotation }
+                    modifier = Modifier.size(32.dp)
                 )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column {
                     Text(
-                        "HALL OF FAME",
+                        "Achievements",
                         color = AppMuted,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.5.sp
+                        fontWeight = FontWeight.Medium
                     )
                     Text(
                         "$unlockedCount of $totalCount Unlocked",
@@ -623,7 +605,7 @@ fun PremiumAchievementCard(achievement: Achievement) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
-            .liquidGlassSurface(20.dp, accent = glowColor)
+            .quietSurface(16.dp)
     ) {
         Row(
             modifier = Modifier.padding(20.dp),
@@ -645,31 +627,30 @@ fun PremiumAchievementCard(achievement: Achievement) {
                 }
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color.Black.copy(alpha = 0.4f))
-                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(16.dp)),
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(glowColor.copy(alpha = if (achievement.unlocked) 0.14f else 0.08f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = if (achievement.unlocked) achievement.icon else "🔒",
-                        fontSize = 32.sp,
-                        modifier = if (!achievement.unlocked) Modifier.graphicsLayer { alpha = 0.35f } else Modifier
-                    )
+                    if (achievement.unlocked) {
+                        Text(text = achievement.icon, fontSize = 26.sp)
+                    } else {
+                        Icon(Icons.Default.Lock, contentDescription = null, tint = AppMuted, modifier = Modifier.size(22.dp))
+                    }
                 }
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     achievement.title,
-                    color = if (achievement.unlocked) AppInk else AppInk.copy(alpha = 0.3f),
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    color = if (achievement.unlocked) AppInk else AppInk.copy(alpha = 0.72f),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     achievement.description,
-                    color = AppInk.copy(alpha = if (achievement.unlocked) 0.7f else 0.35f),
-                    fontSize = 14.sp,
+                    color = AppMuted,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
                 if (achievement.unlocked) {

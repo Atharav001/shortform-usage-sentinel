@@ -258,7 +258,7 @@ fun ActivityScreen(
                             onClick = { onBack(backCenter) },
                             modifier = Modifier
                                 .size(40.dp)
-                                .liquidGlassSurface(10.dp)
+                                .quietSurface(12.dp)
                                 .onGloballyPositioned {
                                     backCenter = it.positionInWindow() + Offset(it.size.width / 2f, it.size.height / 2f)
                                 }
@@ -302,7 +302,7 @@ fun ActivityScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .liquidGlassSurface(10.dp, emphasized = true)
+                                .quietSurface(18.dp)
                                 .padding(16.dp)
                         ) {
                             Column {
@@ -342,7 +342,7 @@ fun ActivityScreen(
                     }
 
                     item {
-                        Column(Modifier.fillMaxWidth().liquidGlassSurface(10.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
+                        Column(Modifier.fillMaxWidth().quietSurface(16.dp).padding(horizontal = 16.dp, vertical = 12.dp)) {
                             Text("Sources", color = AppInk, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                             AnalyticsSourceRow("Instagram", instagramPeriodCount, periodTotal)
                             AnalyticsSourceRow("YouTube", youtubePeriodCount, periodTotal)
@@ -424,7 +424,7 @@ fun SessionItem(session: Session) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .liquidGlassSurface(10.dp)
+            .quietSurface(14.dp)
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -440,23 +440,14 @@ fun SessionItem(session: Session) {
                     )
                 }
                 Text(
-                    "${session.scrolls} scrolls",
+                    "${session.appType} · ${session.scrolls} scrolls",
                     color = AppMuted,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(start = 22.dp)
                 )
             }
             
-            val appColor = if (session.appType == "Instagram") InstagramGradient.first() else YouTubeGradient.first()
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(5.dp))
-                    .background(appColor.copy(alpha = 0.10f))
-                    .border(1.dp, appColor.copy(alpha = 0.20f), RoundedCornerShape(5.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                Text(session.appType, color = appColor, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            }
+            PlatformBrandIcon(session.appType, Modifier.size(32.dp))
         }
     }
 }
