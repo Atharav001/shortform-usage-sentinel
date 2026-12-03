@@ -4,20 +4,14 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- An interrupted loop and pause: a deliberate break in endless scrolling. -->
+    <!-- A short-form feed that winds down. -->
     <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="#A8DFC9"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:pathData="M72,33 C64,27 52,25 42,29 C29,34 23,45 25,57 C27,72 39,82 54,82 C68,82 79,72 82,59" />
+        android:fillColor="#B8E7D6"
+        android:pathData="M36,29 H72 C75.9,29 79,32.1 79,36 C79,39.9 75.9,43 72,43 H36 C32.1,43 29,39.9 29,36 C29,32.1 32.1,29 36,29 Z" />
     <path
-        android:fillColor="#D5AF89"
-        android:pathData="M84,45 A3.5,3.5 0,1 1,77 45 A3.5,3.5 0,1 1,84 45" />
+        android:fillColor="#B8E7D6"
+        android:pathData="M36,49 H61 C64.9,49 68,52.1 68,56 C68,59.9 64.9,63 61,63 H36 C32.1,63 29,59.9 29,56 C29,52.1 32.1,49 36,49 Z" />
     <path
-        android:fillColor="@android:color/transparent"
-        android:strokeColor="#ECF6F1"
-        android:strokeWidth="7"
-        android:strokeLineCap="round"
-        android:pathData="M46.5,45.5 L46.5,62.5 M61.5,45.5 L61.5,62.5" />
+        android:fillColor="#B8E7D6"
+        android:pathData="M36,69 H49 C52.9,69 56,72.1 56,76 C56,79.9 52.9,83 49,83 H36 C32.1,83 29,79.9 29,76 C29,72.1 32.1,69 36,69 Z" />
 </vector>
